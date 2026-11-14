@@ -113,4 +113,6 @@
         <item>Ezek a feltételek módosulhatnak. A további használat elfogadást jelent.</item>
         <item>Kérdés esetén nyisson egy jegyet a GitHubon vagy írjon a biblioteka@damiankokot.eu címre.</item>
     </string-array>
+    <string name="dynamic_color">Dinamikus színek</string>
+    <string name="dynamic_color_desc">Színek igazítása a háttérképhez</string>
 </resources>

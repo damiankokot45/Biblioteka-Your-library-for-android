@@ -113,4 +113,6 @@
         <item>Veikti jebkādu jaunu korekciju virkne dod mājienu to spēka uzturēšanai bez jebkādiem izṇēmumiem.</item>
         <item>Visinteresējošiem uzaicinājumiem un neskaidrībām lūdzu raktīt tiešā veidā adresei e pastā biblioteka@damiankokot.eu.</item>
     </string-array>
+    <string name="dynamic_color">Dinamiskās krāsas</string>
+    <string name="dynamic_color_desc">Pielāgot krāsas fona attēlam</string>
 </resources>

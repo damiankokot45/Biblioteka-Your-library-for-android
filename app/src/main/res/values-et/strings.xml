@@ -113,4 +113,6 @@
         <item>Soosime kõiki arenguid aga edasise sisselogimisega kehtestuvad ka potentsiaalselt uuned.</item>
         <item>Edasiste lahenduste suunamiseks viige asjalugusid isiklikult arendajale biblioteka@damiankokot.eu.</item>
     </string-array>
+    <string name="dynamic_color">Dünaamilised värvid</string>
+    <string name="dynamic_color_desc">Sobita värvid taustapildiga</string>
 </resources>

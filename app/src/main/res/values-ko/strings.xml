@@ -113,4 +113,6 @@
         <item>미래 사용 시 자동으로 수정된 사안이 있을 경우 역시 해당 조율안이 반영됨을 기재합니다.</item>
         <item>기타 여러 의문사항들을 풀기 위해서 즉각 GitHub 레포지토리를 참조하거나 이메일 메세지로 biblioteka@damiankokot.eu에 질문을 보내시기 바랍니다.</item>
     </string-array>
+    <string name="dynamic_color">동적 색상</string>
+    <string name="dynamic_color_desc">배경화면에 맞춰 색상 조정</string>
 </resources>

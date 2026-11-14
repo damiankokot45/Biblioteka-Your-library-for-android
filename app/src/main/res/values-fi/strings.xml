@@ -113,4 +113,6 @@
         <item>Näitä ehtoja voidaan päivittää milloin tahansa. Sovelluksen jatkuva käyttö tarkoittaa hyväksyntää.</item>
         <item>Kysymyksiä tai huolenaiheita varten avaa ongelma GitHubissa tai ota suoraan yhteyttä osoitteeseen biblioteka@damiankokot.eu.</item>
     </string-array>
+    <string name="dynamic_color">Dynaamiset värit</string>
+    <string name="dynamic_color_desc">Sovita värit taustakuvaan</string>
 </resources>

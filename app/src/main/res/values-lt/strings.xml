@@ -113,4 +113,6 @@
         <item>Regimieji atnaujinimai laikomi sutartyje nebent naudotojas toliam išvengia jų esamos įgyvendinimo apimties.</item>
         <item>Kiti teikti pasiūlymai GitHub domenyje arba susisiekite nurodytu adresu biblioteka@damiankokot.eu.</item>
     </string-array>
+    <string name="dynamic_color">Dinaminės spalvos</string>
+    <string name="dynamic_color_desc">Pritaikyti spalvas prie ekrano fono</string>
 </resources>

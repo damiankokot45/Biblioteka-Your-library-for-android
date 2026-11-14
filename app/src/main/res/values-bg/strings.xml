@@ -113,4 +113,6 @@
         <item>Отбелязаният съгласител спомага за бързият преход при допълвания на тези точки занапред.</item>
         <item>За коментари и попреправки разпратете вашите мнения до администраторите към GitHub и biblioteka@damiankokot.eu.</item>
     </string-array>
+    <string name="dynamic_color">Динамични цветове</string>
+    <string name="dynamic_color_desc">Съгласуване на цветовете с тапета</string>
 </resources>

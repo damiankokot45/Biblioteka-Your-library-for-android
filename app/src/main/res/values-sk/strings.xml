@@ -113,4 +113,6 @@
         <item>Nepretržitosť práce automaticky prizvukuje stála prijímanie zmeneného kódu správania.</item>
         <item>Napíšete pre bližšie oboznámenie sa priamo email majiteľovi prostredníctvom biblioteka@damiankokot.eu.</item>
     </string-array>
+    <string name="dynamic_color">Dynamické farby</string>
+    <string name="dynamic_color_desc">Prispôsobiť farby tapete</string>
 </resources>

@@ -5,16 +5,20 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.biblioteka.app.data.AppSettings
 import com.biblioteka.app.data.SeedPalette
 import com.biblioteka.app.data.ThemeMode
+import com.biblioteka.app.data.supportsDynamicColor
 
 /** Warm accent used by the reading timer, independent of the chosen theme (as in the web version). */
 val ReadingAccent = Color(0xFFE09B69)
@@ -30,8 +34,15 @@ fun isAppInDarkTheme(settings: AppSettings): Boolean = when (settings.themeMode)
 @Composable
 fun BibliotekaTheme(settings: AppSettings, content: @Composable () -> Unit) {
     val dark = isAppInDarkTheme(settings)
+    val context = LocalContext.current
+    val useDynamic = settings.dynamicColor && supportsDynamicColor
     val seed = SeedPalette.parseHex(settings.colorTheme) ?: SeedPalette.parseHex(SeedPalette.DEFAULT_SEED)!!
-    val colorScheme = remember(seed, dark) { SeedPalette.fromSeed(seed, dark).toColorScheme(dark) }
+    val colorScheme = when {
+        // Material You: palette extracted by the system from the wallpaper (follows it live).
+        useDynamic && dark -> dynamicDarkColorScheme(context)
+        useDynamic -> dynamicLightColorScheme(context)
+        else -> remember(seed, dark) { SeedPalette.fromSeed(seed, dark).toColorScheme(dark) }
+    }
 
     val view = LocalView.current
     if (!view.isInEditMode) {

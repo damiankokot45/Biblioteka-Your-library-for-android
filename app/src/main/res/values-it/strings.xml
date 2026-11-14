@@ -113,4 +113,6 @@
         <item>Per via della continuità applicata ne seguirà un nuovo regolamento che verrà tacitamente esteso.</item>
         <item>Rivolgiti immediatamente allo staff tramite l\'assistenza al biblioteka@damiankokot.eu.</item>
     </string-array>
+    <string name="dynamic_color">Colori dinamici</string>
+    <string name="dynamic_color_desc">Adatta i colori allo sfondo</string>
 </resources>

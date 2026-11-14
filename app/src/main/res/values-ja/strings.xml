@@ -113,4 +113,6 @@
         <item>システムに準じて規約自体も都度対応修正されるため常に新しいバージョンを使用することで全内容遵守としています。</item>
         <item>ご不満の意見あるいは追加のご希望に関してはGitHubの課題発行ページか直接のメール連絡biblioteka@damiankokot.euをご利用ください。</item>
     </string-array>
+    <string name="dynamic_color">ダイナミックカラー</string>
+    <string name="dynamic_color_desc">壁紙に合わせて色を調整</string>
 </resources>

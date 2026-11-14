@@ -55,6 +55,7 @@ import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material.icons.outlined.SettingsBrightness
 import androidx.compose.material.icons.outlined.Upload
+import androidx.compose.material.icons.outlined.Wallpaper
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -62,6 +63,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -73,6 +75,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -88,6 +91,7 @@ import com.biblioteka.app.R
 import com.biblioteka.app.data.AppSettings
 import com.biblioteka.app.data.SeedPalette
 import com.biblioteka.app.data.ThemeMode
+import com.biblioteka.app.data.supportsDynamicColor
 import androidx.core.os.LocaleListCompat
 
 private enum class SettingsPage(val parent: SettingsPage?) {
@@ -254,18 +258,36 @@ private fun AppearancePage(settings: AppSettings, onChange: (AppSettings) -> Uni
     }
     HorizontalDivider(Modifier.padding(vertical = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
     SectionHeader(stringResource(R.string.accent_color))
+    if (supportsDynamicColor) {
+        SettingItem(
+            icon = Icons.Outlined.Wallpaper,
+            title = stringResource(R.string.dynamic_color),
+            subtitle = stringResource(R.string.dynamic_color_desc),
+            accent = if (settings.dynamicColor) MaterialTheme.colorScheme.primary else null,
+            onClick = { onChange(settings.copy(dynamicColor = !settings.dynamicColor)) },
+            trailing = {
+                Switch(
+                    checked = settings.dynamicColor,
+                    onCheckedChange = { onChange(settings.copy(dynamicColor = it)) },
+                )
+            },
+        )
+        Spacer(Modifier.height(16.dp))
+    }
     val current = settings.colorTheme.lowercase()
     val isCustom = COLOR_OPTIONS.none { it == current }
+    // Picking a colour switches dynamic colours off; while they are on the swatches are dimmed.
+    val swatchAlpha = if (settings.dynamicColor && supportsDynamicColor) 0.4f else 1f
     FlowRow(
-        Modifier.padding(horizontal = 16.dp),
+        Modifier.padding(horizontal = 16.dp).alpha(swatchAlpha),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         COLOR_OPTIONS.forEach { hex ->
             ColorDot(
                 color = Color(SeedPalette.parseHex(hex)!!),
-                selected = hex == current,
-                onClick = { onChange(settings.copy(colorTheme = hex)) },
+                selected = hex == current && !(settings.dynamicColor && supportsDynamicColor),
+                onClick = { onChange(settings.copy(colorTheme = hex, dynamicColor = false)) },
             )
         }
         // Custom colour
@@ -292,7 +314,7 @@ private fun AppearancePage(settings: AppSettings, onChange: (AppSettings) -> Uni
             onDismiss = { showPicker = false },
             onPick = { argb ->
                 showPicker = false
-                onChange(settings.copy(colorTheme = SeedPalette.toHex(argb)))
+                onChange(settings.copy(colorTheme = SeedPalette.toHex(argb), dynamicColor = false))
             },
         )
     }

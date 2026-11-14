@@ -113,4 +113,6 @@
         <item>De voorwaarden kunnen worden herzien waardoor deze nieuwe regels overnemen.</item>
         <item>Voor resterende onduidelijkheden stuur een verzoek via GitHub en/of biblioteka@damiankokot.eu.</item>
     </string-array>
+    <string name="dynamic_color">Dynamische kleuren</string>
+    <string name="dynamic_color_desc">Kleuren afstemmen op je achtergrond</string>
 </resources>

@@ -113,4 +113,6 @@
         <item>O uso estendido reafirma o acordo completo as modificáveis e correntes cláusulas.</item>
         <item>Contactos devem prosseguir através do GitHub, ou correios eletrónicos alternativos: biblioteka@damiankokot.eu</item>
     </string-array>
+    <string name="dynamic_color">Cores dinâmicas</string>
+    <string name="dynamic_color_desc">Ajustar as cores ao papel de parede</string>
 </resources>

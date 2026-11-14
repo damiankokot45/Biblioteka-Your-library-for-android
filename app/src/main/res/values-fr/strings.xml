@@ -113,4 +113,6 @@
         <item>Ces termes peuvent être mis à jour. Continuer à utiliser l\'application implique votre acceptation.</item>
         <item>Pour toute question, signalez un problème sur GitHub ou contactez le développeur à biblioteka@damiankokot.eu.</item>
     </string-array>
+    <string name="dynamic_color">Couleurs dynamiques</string>
+    <string name="dynamic_color_desc">Adapter les couleurs à votre fond d\'écran</string>
 </resources>

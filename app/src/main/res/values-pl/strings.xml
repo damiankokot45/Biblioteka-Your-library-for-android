@@ -113,4 +113,6 @@
         <item>Warunki mogą być aktualizowane. Dalsze korzystanie z aplikacji oznacza akceptację nowych warunków.</item>
         <item>W razie pytań zgłoś usterkę na GitHubie lub skontaktuj się z twórcą pod adresem biblioteka@damiankokot.eu.</item>
     </string-array>
+    <string name="dynamic_color">Kolory dynamiczne</string>
+    <string name="dynamic_color_desc">Dopasuj kolory do tapety</string>
 </resources>

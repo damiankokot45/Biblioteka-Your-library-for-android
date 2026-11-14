@@ -113,4 +113,6 @@
         <item>These terms may be updated at any time. Continued use of the app after changes constitutes your acceptance of the new terms.</item>
         <item>For questions or concerns, please open an issue on the GitHub repository or contact the developer directly at biblioteka@damiankokot.eu.</item>
     </string-array>
+    <string name="dynamic_color">Dynamic colors</string>
+    <string name="dynamic_color_desc">Match colors to your wallpaper</string>
 </resources>

@@ -113,4 +113,6 @@
         <item>Tyto podmínky se mohou změnit. Další používání znamená jejich přijetí.</item>
         <item>Případné dotazy směřujte na GitHub nebo na biblioteka@damiankokot.eu.</item>
     </string-array>
+    <string name="dynamic_color">Dynamické barvy</string>
+    <string name="dynamic_color_desc">Přizpůsobit barvy tapetě</string>
 </resources>

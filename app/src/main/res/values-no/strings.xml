@@ -113,4 +113,6 @@
         <item>Disse vilkårene kan oppdateres når som helst. Fortsatt bruk forutsetter at vilkårene aksepteres.</item>
         <item>For spørsmål eller bekymringer, vennligst åpne et problem på GitHub eller kontakt biblioteka@damiankokot.eu.</item>
     </string-array>
+    <string name="dynamic_color">Dynamiske farger</string>
+    <string name="dynamic_color_desc">Tilpass fargene til bakgrunnsbildet</string>
 </resources>

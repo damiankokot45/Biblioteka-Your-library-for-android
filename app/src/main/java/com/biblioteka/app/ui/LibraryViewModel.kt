@@ -182,7 +182,14 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         if (data == null) return
         val (mode, color, language) = LegacyWebStorage.parseSettings(data.settingsJson)
         if (mode != null || color != null) {
-            updateSettings(settings.copy(themeMode = mode ?: settings.themeMode, colorTheme = color ?: settings.colorTheme))
+            updateSettings(
+                settings.copy(
+                    themeMode = mode ?: settings.themeMode,
+                    colorTheme = color ?: settings.colorTheme,
+                    // Keep the accent colour chosen in the old app rather than the wallpaper colours.
+                    dynamicColor = if (color != null) false else settings.dynamicColor,
+                ),
+            )
         }
         language?.let(onLanguage)
         val booksJson = data.booksJson ?: return

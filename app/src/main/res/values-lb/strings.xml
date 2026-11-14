@@ -113,4 +113,6 @@
         <item>All Ännerunge wäerten reegelméisseg iwwerschriwwe ginn.</item>
         <item>Bei alle Froen an eventuelle Proposéierungen benoriichtegt de betraffene Kontakt biblioteka@damiankokot.eu.</item>
     </string-array>
+    <string name="dynamic_color">Dynamesch Faarwen</string>
+    <string name="dynamic_color_desc">Faarwen un d\'Hannergrondbild upassen</string>
 </resources>

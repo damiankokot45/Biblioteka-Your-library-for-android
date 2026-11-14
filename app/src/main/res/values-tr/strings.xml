@@ -113,4 +113,6 @@
         <item>Var olduklarına ilaveten ekli kısımlara yönelik kullanımlara istinaden kurallar güncellemesi sürece uyarlanmış addedilir.</item>
         <item>Karşılaştığınız engeller olursa direkt yazar konumunda varılan e-postaya (biblioteka@damiankokot.eu) ya da GitHub sayfamızı deneyiniz.</item>
     </string-array>
+    <string name="dynamic_color">Dinamik renkler</string>
+    <string name="dynamic_color_desc">Renkleri duvar kağıdınıza uyarlayın</string>
 </resources>

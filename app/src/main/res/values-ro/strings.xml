@@ -113,4 +113,6 @@
         <item>Aplicația se actualizează. Utilizarea continuă înseamnă acceptarea termenilor.</item>
         <item>Pentru întrebări, deschide o problemă pe GitHub sau contactează biblioteka@damiankokot.eu.</item>
     </string-array>
+    <string name="dynamic_color">Culori dinamice</string>
+    <string name="dynamic_color_desc">Potrivește culorile cu imaginea de fundal</string>
 </resources>

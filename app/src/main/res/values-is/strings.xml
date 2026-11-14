@@ -113,4 +113,6 @@
         <item>Þeir sem nota appið án viðbragða við seinni breytingar á uppfærslum af regluverkum skulu lítið á vera samþykkjendur þess sama.</item>
         <item>Aðrir vafalítil málefnin sendist áfram í snertingu til biblioteka@damiankokot.eu eða sjá tæknisvið Github.</item>
     </string-array>
+    <string name="dynamic_color">Breytilegir litir</string>
+    <string name="dynamic_color_desc">Laga liti að bakgrunnsmyndinni</string>
 </resources>

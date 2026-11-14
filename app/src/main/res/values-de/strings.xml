@@ -113,4 +113,6 @@
         <item>Diese Bedingungen können jederzeit aktualisiert werden. Die weitere Nutzung gilt als Zustimmung.</item>
         <item>Bei Fragen melden Sie bitte ein Problem auf GitHub oder kontaktieren Sie den Entwickler unter biblioteka@damiankokot.eu.</item>
     </string-array>
+    <string name="dynamic_color">Dynamische Farben</string>
+    <string name="dynamic_color_desc">Farben an dein Hintergrundbild anpassen</string>
 </resources>

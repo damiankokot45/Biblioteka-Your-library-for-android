@@ -113,4 +113,6 @@
         <item>Na vrijeme promjene politike smatrajte kako je prihvaćeno novo i nadopunjeno izdanje pravila.</item>
         <item>Sve prijedloge isporučite put portala GitHub ili email dopisima direktnom proizvođaču.</item>
     </string-array>
+    <string name="dynamic_color">Dinamične boje</string>
+    <string name="dynamic_color_desc">Uskladi boje s pozadinom</string>
 </resources>

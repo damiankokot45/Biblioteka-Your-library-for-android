@@ -113,4 +113,6 @@
         <item>Naslednje posodobitve preteklim odsekom se avtomatsko uveljavljajo dokler so v skladu s tem.</item>
         <item>Vedno podpiramo pobude zato nas v primeru odkritih problemov ali nasveta kontaktirajte preko biblioteka@damiankokot.eu</item>
     </string-array>
+    <string name="dynamic_color">Dinamične barve</string>
+    <string name="dynamic_color_desc">Prilagodi barve ozadju</string>
 </resources>

@@ -113,4 +113,6 @@
         <item>Dessa villkor kan uppdateras när som helst. Din fortsatta användning av appen efter ändringar utgör ditt godkännande.</item>
         <item>För frågor, vänligen öppna ett ärende på GitHub eller kontakta utvecklaren direkt på biblioteka@damiankokot.eu.</item>
     </string-array>
+    <string name="dynamic_color">Dynamiska färger</string>
+    <string name="dynamic_color_desc">Anpassa färgerna efter bakgrundsbilden</string>
 </resources>
