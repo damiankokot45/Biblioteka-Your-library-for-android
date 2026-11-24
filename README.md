@@ -43,6 +43,7 @@ Biblioteka is built around one principle: **your data is yours alone.**
 - Everything lives in `localStorage` or, on Android, in the app's private sandbox
 - **No** account · **No** server · **No** analytics · **No** crash reporter · **No** ads
 - The Android build requests **no runtime permissions**
+- It can tell *one* other app — the owner's launcher, only if signed with the same key — which books are on the *Reading* shelf (read-only provider, signature permission)
 - The app makes **zero network requests** — no `INTERNET` permission declared
 
 The full privacy policy is available in-app under *Settings → About*, translated into all 29 supported languages.

@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Only apps signed with the same key (the owner's launcher) may read what is being read. -->
+    <permission
+        android:name="com.biblioteka.app.permission.READ_SUMMARY"
+        android:protectionLevel="signature" />
+
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
@@ -19,6 +24,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Read-only "currently reading" list for the owner's launcher (signature permission + package allow-list). -->
+        <provider
+            android:name=".GlanceProvider"
+            android:authorities="com.biblioteka.app.glance"
+            android:exported="true"
+            android:readPermission="com.biblioteka.app.permission.READ_SUMMARY" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

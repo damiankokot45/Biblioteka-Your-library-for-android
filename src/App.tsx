@@ -11,6 +11,7 @@ import { ReaderHero } from './components/ReaderHero';
 
 import { ReadingSessionModal } from './components/ReadingSessionModal';
 import { StatsDashboard } from './components/StatsDashboard';
+import { publishReading } from './lib/glance';
 import { Plus, BookOpen, ArrowUpDown, Settings, Bookmark, Library, BookCheck, Search, X, BarChart2 } from 'lucide-react';
 import { LanguageContext, getTranslation } from './lib/i18n';
 
@@ -116,6 +117,9 @@ export default function App() {
       window.alert(getTranslation(settings.language, 'storageFullError') || 'Storage is full. Try removing some book covers or clearing data.');
     }
   }, [books, settings.language]);
+
+  // The launcher shows what is being read (see lib/glance.ts).
+  useEffect(() => { publishReading(books); }, [books]);
 
   useEffect(() => {
     localStorage.setItem('biblioteka_settings', JSON.stringify(settings));
@@ -243,7 +247,8 @@ export default function App() {
         return {
           ...b,
           status: 'READING',
-          currentPage: page
+          currentPage: page,
+          lastReadAt: Date.now()
         };
       }
       return b;

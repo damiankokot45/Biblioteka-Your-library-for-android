@@ -12,6 +12,8 @@ export interface Book {
   coverImage?: string; // URL or base64
   isbn?: string;
   currentPage?: number;
+  /** When the last reading session ended (ms) — shown by the owner's launcher ("poczytaj dziś"). */
+  lastReadAt?: number;
 }
 
 export type AppThemeMode = 'light' | 'dark' | 'system';
