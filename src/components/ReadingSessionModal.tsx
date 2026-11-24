@@ -55,9 +55,9 @@ export function ReadingSessionModal({ books, onClose, onSave }: ReadingSessionMo
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.95, opacity: 0 }}
         transition={{ type: "spring", bounce: 0, duration: 0.4 }}
-        className="bg-[#1f1e1b] w-full max-w-sm rounded-[2rem] shadow-2xl flex flex-col relative overflow-hidden"
+        className="bg-surface border border-outline-variant w-full max-w-sm rounded-[2rem] shadow-2xl flex flex-col relative overflow-hidden"
       >
-        <button onClick={onClose} className="absolute top-6 right-6 p-2 bg-white/5 hover:bg-white/10 rounded-full text-white/70 hover:text-white transition-colors z-10 w-9 h-9 flex items-center justify-center">
+        <button onClick={onClose} className="absolute top-6 right-6 p-2 bg-white/5 hover:bg-white/10 rounded-full text-on-surface/70 hover:text-on-surface transition-colors z-10 w-9 h-9 flex items-center justify-center">
           <X className="w-4 h-4"/>
         </button>
 
@@ -74,15 +74,15 @@ export function ReadingSessionModal({ books, onClose, onSave }: ReadingSessionMo
                      initial={{ scale: 0 }}
                      animate={{ scale: 1 }}
                      transition={{ type: "spring", stiffness: 200, damping: 15 }}
-                     className="w-24 h-24 bg-[#e09b69] rounded-full flex items-center justify-center shadow-[0_0_40px_rgba(224,155,105,0.3)]"
+                     className="w-24 h-24 bg-primary rounded-full flex items-center justify-center shadow-none"
                    >
-                     <Check className="w-12 h-12 text-[#2c1d11]" strokeWidth={3} />
+                     <Check className="w-12 h-12 text-on-primary" strokeWidth={3} />
                    </motion.div>
                 </div>
                 
-                <h2 className="text-2xl font-medium text-white mb-2 tracking-wide">Reading logged!</h2>
-                <p className="text-white/70 mb-10 text-sm">
-                  Great job reading<br/> <span className="italic text-[#e09b69]">{selectedBook?.title}</span>
+                <h2 className="text-2xl font-medium text-on-surface mb-2 tracking-wide">Reading logged!</h2>
+                <p className="text-on-surface/70 mb-10 text-sm">
+                  Great job reading<br/> <span className="italic text-primary">{selectedBook?.title}</span>
                 </p>
              </motion.div>
           ) : (
@@ -95,27 +95,27 @@ export function ReadingSessionModal({ books, onClose, onSave }: ReadingSessionMo
               className="p-8 flex flex-col gap-8 min-h-[400px] justify-center"
             >
               <div className="flex flex-col items-center text-center mt-2 mb-2">
-                 <div className="w-20 h-20 bg-[#e09b69]/10 rounded-full flex items-center justify-center mb-6">
-                    <Check className="w-10 h-10 text-[#e09b69]" />
+                 <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mb-6">
+                    <Check className="w-10 h-10 text-primary" />
                  </div>
-                 <h2 className="text-[1.35rem] font-medium text-white tracking-wide">{t('updateProgressMessage')}</h2>
+                 <h2 className="text-[1.35rem] font-medium text-on-surface tracking-wide">{t('updateProgressMessage')}</h2>
               </div>
 
               {availableBooks.length === 0 ? (
-                <p className="text-white/60 text-center">{t('addBookFirst')}</p>
+                <p className="text-on-surface/60 text-center">{t('addBookFirst')}</p>
               ) : (
                 <div className="flex flex-col gap-6">
                   <div className="flex flex-col gap-2 relative">
-                    <label className="text-xs font-medium text-white/50 uppercase tracking-wider ml-1 px-1">{t('whatBookReading')}</label>
+                    <label className="text-xs font-medium text-on-surface/50 uppercase tracking-wider ml-1 px-1">{t('whatBookReading')}</label>
                     <div 
                       className="relative"
                       onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                     >
-                      <div className="w-full bg-[#2a2925] border border-white/5 text-white px-5 py-4 rounded-[1.5rem] flex items-center justify-between cursor-pointer">
-                        <span className={selectedBook ? "text-white line-clamp-1" : "text-white/40"}>
+                      <div className="w-full bg-surface-variant border border-outline-variant text-on-surface px-5 py-4 rounded-[1.5rem] flex items-center justify-between cursor-pointer">
+                        <span className={selectedBook ? "text-on-surface line-clamp-1" : "text-on-surface/40"}>
                           {selectedBook ? `${selectedBook.title}` : t('selectBook')}
                         </span>
-                        <ChevronDown className={`w-5 h-5 text-white/40 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
+                        <ChevronDown className={`w-5 h-5 text-on-surface/40 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
                       </div>
 
                       <AnimatePresence>
@@ -124,7 +124,7 @@ export function ReadingSessionModal({ books, onClose, onSave }: ReadingSessionMo
                             initial={{ opacity: 0, y: -10 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -10 }}
-                            className="absolute z-10 top-full mt-2 left-0 right-0 bg-[#35332f] border border-white/5 rounded-[1.5rem] shadow-xl max-h-60 overflow-y-auto overflow-x-hidden p-2 flex flex-col gap-1"
+                            className="absolute z-10 top-full mt-2 left-0 right-0 bg-surface-variant border border-outline-variant rounded-[1.5rem] shadow-xl max-h-60 overflow-y-auto overflow-x-hidden p-2 flex flex-col gap-1"
                           >
                             {availableBooks.map(b => (
                               <div
@@ -134,7 +134,7 @@ export function ReadingSessionModal({ books, onClose, onSave }: ReadingSessionMo
                                   setIsDropdownOpen(false);
                                 }}
                                 className={`flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-colors ${
-                                  selectedBookId === b.id ? 'bg-[#e09b69]/20 text-[#e09b69]' : 'hover:bg-white/5 text-white'
+                                  selectedBookId === b.id ? 'bg-primary/20 text-primary' : 'hover:bg-surface text-on-surface'
                                 }`}
                               >
                                 {b.coverImage ? (
@@ -156,13 +156,13 @@ export function ReadingSessionModal({ books, onClose, onSave }: ReadingSessionMo
                   </div>
 
                   <div className="flex flex-col gap-2">
-                    <label className="text-xs font-medium text-white/50 uppercase tracking-wider ml-1 px-1">{t('whatPageFinished')}</label>
+                    <label className="text-xs font-medium text-on-surface/50 uppercase tracking-wider ml-1 px-1">{t('whatPageFinished')}</label>
                     <div className="flex flex-col gap-1">
                       <input 
                         type="number"
                         value={pageNumber}
                         onChange={(e) => setPageNumber(e.target.value)}
-                        className="w-full bg-[#2a2925] border border-white/5 text-white px-5 py-4 rounded-[1.5rem] focus:outline-none focus:ring-1 focus:ring-[#e09b69]/50 placeholder:text-white/20"
+                        className="w-full bg-surface-variant border border-outline-variant text-on-surface px-5 py-4 rounded-[1.5rem] focus:outline-none focus:ring-1 focus:ring-[#e09b69]/50 placeholder:text-on-surface/20"
                         placeholder="e.g. 150"
                         required
                         min="1"
@@ -176,7 +176,7 @@ export function ReadingSessionModal({ books, onClose, onSave }: ReadingSessionMo
                 <button
                    type="submit"
                    disabled={!selectedBookId || !pageNumber || availableBooks.length === 0}
-                   className="w-full px-6 py-4 rounded-[1.5rem] font-medium bg-[#e09b69] text-[#2c1d11] disabled:opacity-50 disabled:grayscale transition-all hover:bg-[#e8a371] hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] shadow-md shadow-[#e09b69]/20 flex items-center justify-center gap-2"
+                   className="w-full px-6 py-4 rounded-[1.5rem] font-medium bg-primary text-on-primary disabled:opacity-50 disabled:grayscale transition-all hover:bg-[#e8a371] hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] shadow-md shadow-[#e09b69]/20 flex items-center justify-center gap-2"
                  >
                    Log Progress
                 </button>

@@ -1004,8 +1004,8 @@ export function SettingsModal({
                     title={t("appearance")}
                     subtitle={`${t("theme")}, ${t("accentColor")}`}
                     onClick={() => setActiveScreen("APPEARANCE")}
-                    iconBg="bg-[#e09b69]/20"
-                    iconColor="text-[#e09b69]"
+                    iconBg="bg-primary/15"
+                    iconColor="text-primary"
                   />
                   <SettingItem
                     icon={Globe}
@@ -1015,16 +1015,16 @@ export function SettingsModal({
                         ?.label || "English"
                     }
                     onClick={() => setActiveScreen("LANGUAGE")}
-                    iconBg="bg-[#6b8c96]/20"
-                    iconColor="text-[#6b8c96]"
+                    iconBg="bg-primary/15"
+                    iconColor="text-primary"
                   />
                   <SettingItem
                     icon={Disc}
                     title={t("backup")}
                     subtitle={`${t("exportData")}, ${t("importData")}`}
                     onClick={() => setActiveScreen("BACKUP")}
-                    iconBg="bg-[#a37c82]/20"
-                    iconColor="text-[#a37c82]"
+                    iconBg="bg-primary/15"
+                    iconColor="text-primary"
                   />
                 </div>
 
@@ -1038,8 +1038,8 @@ export function SettingsModal({
                       "licenses"
                     )}`}
                     onClick={() => setActiveScreen("ABOUT")}
-                    iconBg="bg-[#7d8a6c]/20"
-                    iconColor="text-[#7d8a6c]"
+                    iconBg="bg-primary/15"
+                    iconColor="text-primary"
                   />
                 </div>
               </motion.div>
@@ -1196,8 +1196,8 @@ export function SettingsModal({
                   subtitle={t("exportData")}
                   onClick={handleExport}
                   hideArrow
-                  iconBg="bg-[#6b8c96]/20"
-                  iconColor="text-[#6b8c96]"
+                  iconBg="bg-primary/15"
+                  iconColor="text-primary"
                 />
 
                 <SettingItem
@@ -1206,8 +1206,8 @@ export function SettingsModal({
                   subtitle={t("importData")}
                   onClick={() => fileInputRef.current?.click()}
                   hideArrow
-                  iconBg="bg-[#a37c82]/20"
-                  iconColor="text-[#a37c82]"
+                  iconBg="bg-primary/15"
+                  iconColor="text-primary"
                 />
                 <input
                   type="file"
@@ -1261,8 +1261,8 @@ export function SettingsModal({
                   title={t("licenses")}
                   subtitle={t("mitLicense")}
                   hideArrow
-                  iconBg="bg-[#bda17e]/20"
-                  iconColor="text-[#bda17e]"
+                  iconBg="bg-primary/15"
+                  iconColor="text-primary"
                 />
 
                 <SettingItem
@@ -1273,8 +1273,8 @@ export function SettingsModal({
                     (window.location.href = "mailto:biblioteka@damiankokot.eu")
                   }
                   hideArrow
-                  iconBg="bg-[#d18471]/20"
-                  iconColor="text-[#d18471]"
+                  iconBg="bg-primary/15"
+                  iconColor="text-primary"
                 />
 
                 <SettingItem
@@ -1288,8 +1288,8 @@ export function SettingsModal({
                     )
                   }
                   hideArrow
-                  iconBg="bg-[#996e51]/20"
-                  iconColor="text-[#996e51]"
+                  iconBg="bg-primary/15"
+                  iconColor="text-primary"
                 />
 
                 <SettingItem
@@ -1303,8 +1303,8 @@ export function SettingsModal({
                     )
                   }
                   hideArrow
-                  iconBg="bg-[#a68c67]/20"
-                  iconColor="text-[#a68c67]"
+                  iconBg="bg-primary/15"
+                  iconColor="text-primary"
                 />
 
                 <div className="bg-surface-variant/50 rounded-2xl p-1 mt-6 border border-outline-variant/30 overflow-hidden flex flex-col">

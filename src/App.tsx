@@ -26,6 +26,36 @@ const TABS: { id: AppTab; labelKey: string; icon: React.ElementType }[] = [
 
 type SortOption = 'date' | 'title' | 'author' | 'rating';
 
+/**
+ * AMOLED style (owner's request, Nov 2026): in the dark theme the background is pure black, cards are nearly black with a
+ * thin line in the lead colour, and every container role is the same dark tone - only the lead colour (primary) shows.
+ * `tone(n)` of the neutral palette keeps a faint tint of the chosen colour.
+ */
+function applyAmoled(theme: ReturnType<typeof themeFromSourceColor>) {
+  const root = document.documentElement.style;
+  const hex = (argb: number) => '#' + (argb & 0xffffff).toString(16).padStart(6, '0');
+  const set = (name: string, value: string) => root.setProperty('--md-sys-color-' + name, value);
+  const n = theme.palettes.neutral;
+  const circle = hex(n.tone(12));
+  const primary = theme.schemes.dark.primary;
+  const pr = (primary >> 16) & 255, pg = (primary >> 8) & 255, pb = primary & 255;
+  const line = '#' + [pr, pg, pb].map(c => Math.round(c * 0.14).toString(16).padStart(2, '0')).join('');
+  set('background', '#000000');
+  set('surface', '#000000');
+  set('surface-variant', circle);
+  set('outline-variant', line);
+  set('primary-container', circle);
+  set('on-primary-container', hex(primary));
+  set('secondary', hex(primary));
+  set('on-secondary', hex(theme.schemes.dark.onPrimary));
+  set('secondary-container', circle);
+  set('on-secondary-container', hex(theme.schemes.dark.onSurface));
+  set('tertiary', hex(primary));
+  set('on-tertiary', hex(theme.schemes.dark.onPrimary));
+  set('tertiary-container', circle);
+  set('on-tertiary-container', hex(theme.schemes.dark.onSurface));
+}
+
 export default function App() {
   const [books, setBooks] = useState<Book[]>(() => {
     const saved = localStorage.getItem('biblioteka_books');
@@ -106,6 +136,7 @@ export default function App() {
         const sourceColor = argbFromHex(settings.colorTheme);
         const theme = themeFromSourceColor(sourceColor);
         applyTheme(theme, { target: document.documentElement, dark: isDark });
+        if (isDark) applyAmoled(theme);
       } catch (e) {
         console.error("Invalid color applied", e);
       }
@@ -383,7 +414,7 @@ export default function App() {
       {/* FAB - Material You Style */}
       <button
         onClick={() => openNewForm()}
-        className="fixed right-6 bottom-24 md:right-10 md:bottom-28 bg-primary-container text-on-primary-container p-4 rounded-3xl shadow-lg hover:shadow-xl hover:scale-105 transition-all focus:outline-none focus:ring-4 focus:ring-primary active:scale-95 z-20"
+        className="fixed right-6 bottom-24 md:right-10 md:bottom-28 bg-primary text-on-primary p-4 rounded-3xl shadow-lg hover:shadow-xl hover:scale-105 transition-all focus:outline-none focus:ring-4 focus:ring-primary active:scale-95 z-20"
       >
         <Plus className="w-7 h-7" />
       </button>
@@ -403,14 +434,14 @@ export default function App() {
                 <div 
                   className={`px-5 py-1 rounded-full transition-colors relative z-10 ${
                     isActive 
-                      ? 'text-on-secondary-container' 
+                      ? 'text-on-primary' 
                       : 'text-on-surface-variant group-hover:bg-surface-variant'
                   }`}
                 >
                   {isActive && (
                     <motion.div
                       layoutId="nav-indicator"
-                      className="absolute inset-0 bg-secondary-container rounded-full -z-10"
+                      className="absolute inset-0 bg-primary rounded-full -z-10"
                       transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                     />
                   )}

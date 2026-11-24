@@ -128,10 +128,10 @@ export function StatsDashboard({ books }: StatsDashboardProps) {
               <Line 
                 type="monotone" 
                 dataKey="value" 
-                stroke="#e09b69" 
+                stroke="var(--md-sys-color-primary)" 
                 strokeWidth={2.5} 
-                dot={{ r: 4, fill: '#e09b69', strokeWidth: 0 }} 
-                activeDot={{ r: 6, fill: '#e09b69' }} 
+                dot={{ r: 4, fill: 'var(--md-sys-color-primary)', strokeWidth: 0 }} 
+                activeDot={{ r: 6, fill: 'var(--md-sys-color-primary)' }} 
               />
             </LineChart>
           </ResponsiveContainer>

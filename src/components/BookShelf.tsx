@@ -88,10 +88,10 @@ export function BookShelf({ books, onBookClick, onMoveBook }: BookShelfProps) {
                   const heightClass = heightMap[book.id.charCodeAt(0) % heightMap.length];
                   
                   const colorMap = [
-                    'bg-primary-container text-on-primary-container border-primary',
-                    'bg-secondary-container text-on-secondary-container border-secondary',
-                    'bg-tertiary-container text-on-tertiary-container border-tertiary',
-                    'bg-surface-variant text-on-surface-variant border-outline'
+                    'bg-surface-variant text-on-surface border-primary',
+                    'bg-surface-variant text-on-surface border-primary/70',
+                    'bg-surface-variant text-on-surface border-primary/45',
+                    'bg-surface-variant text-on-surface border-primary/25'
                   ];
                   const colorClass = colorMap[book.id.charCodeAt(book.id.length - 1) % colorMap.length];
 
