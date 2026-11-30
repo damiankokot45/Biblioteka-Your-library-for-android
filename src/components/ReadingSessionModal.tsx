@@ -162,7 +162,7 @@ export function ReadingSessionModal({ books, onClose, onSave }: ReadingSessionMo
                         type="number"
                         value={pageNumber}
                         onChange={(e) => setPageNumber(e.target.value)}
-                        className="w-full bg-surface-variant border border-outline-variant text-on-surface px-5 py-4 rounded-[1.5rem] focus:outline-none focus:ring-1 focus:ring-[#e09b69]/50 placeholder:text-on-surface/20"
+                        className="w-full bg-surface-variant border border-outline-variant text-on-surface px-5 py-4 rounded-[1.5rem] focus:outline-none focus:ring-1 focus:ring-[#dcc0ac]/50 placeholder:text-on-surface/20"
                         placeholder="e.g. 150"
                         required
                         min="1"
@@ -176,7 +176,7 @@ export function ReadingSessionModal({ books, onClose, onSave }: ReadingSessionMo
                 <button
                    type="submit"
                    disabled={!selectedBookId || !pageNumber || availableBooks.length === 0}
-                   className="w-full px-6 py-4 rounded-[1.5rem] font-medium bg-primary text-on-primary disabled:opacity-50 disabled:grayscale transition-all hover:bg-[#e8a371] hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] shadow-md shadow-[#e09b69]/20 flex items-center justify-center gap-2"
+                   className="w-full px-6 py-4 rounded-[1.5rem] font-medium bg-primary text-on-primary disabled:opacity-50 disabled:grayscale transition-all hover:bg-[#e6cdbb] hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] shadow-md shadow-[#dcc0ac]/20 flex items-center justify-center gap-2"
                  >
                    Log Progress
                 </button>

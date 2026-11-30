@@ -88,16 +88,18 @@ export default function App() {
     
     let defaultSettings: UserSettings = {
       themeMode: 'dark', 
-      colorTheme: '#e09b69', 
+      colorTheme: '#dcc0ac', 
       language: 'en'
     };
     
     // For backwards compatibility, handle old values
     let parsedSettings = saved ? { ...defaultSettings, ...JSON.parse(saved) } : defaultSettings;
     
-    if (!parsedSettings.colorTheme || !parsedSettings.colorTheme.startsWith('#')) {
-      parsedSettings.colorTheme = '#e09b69';
+    // "Jesień" (30 Nov 2026): the owner's brown #DCC0AC replaces the old orange default; the theme is always dark.
+    if (!parsedSettings.colorTheme || !parsedSettings.colorTheme.startsWith('#') || parsedSettings.colorTheme.toLowerCase() === '#e09b69') {
+      parsedSettings.colorTheme = '#dcc0ac';
     }
+    parsedSettings.themeMode = 'dark';
     if (!parsedSettings.language) {
       parsedSettings.language = 'en';
     }
@@ -125,9 +127,8 @@ export default function App() {
     localStorage.setItem('biblioteka_settings', JSON.stringify(settings));
 
     const applyAppTheme = () => {
-      const isDark = settings.themeMode === 'system'
-        ? window.matchMedia('(prefers-color-scheme: dark)').matches
-        : settings.themeMode === 'dark';
+      // Always dark ("Jesień"): the light/system choice in Settings no longer changes the look.
+      const isDark = true;
       
       if (isDark) {
         document.documentElement.classList.add('dark');
