@@ -32,15 +32,18 @@ type SortOption = 'date' | 'title' | 'author' | 'rating';
  * thin line in the lead colour, and every container role is the same dark tone - only the lead colour (primary) shows.
  * `tone(n)` of the neutral palette keeps a faint tint of the chosen colour.
  */
-function applyAmoled(theme: ReturnType<typeof themeFromSourceColor>) {
+function applyAmoled(theme: ReturnType<typeof themeFromSourceColor>, lead: string) {
   const root = document.documentElement.style;
   const hex = (argb: number) => '#' + (argb & 0xffffff).toString(16).padStart(6, '0');
   const set = (name: string, value: string) => root.setProperty('--md-sys-color-' + name, value);
   const n = theme.palettes.neutral;
   const circle = hex(n.tone(12));
-  const primary = theme.schemes.dark.primary;
+  // The chosen colour itself is the lead colour ("Jesień": #dcc0ac exactly, not Material You's re-tinted tone).
+  const primary = argbFromHex(lead);
   const pr = (primary >> 16) & 255, pg = (primary >> 8) & 255, pb = primary & 255;
   const line = '#' + [pr, pg, pb].map(c => Math.round(c * 0.14).toString(16).padStart(2, '0')).join('');
+  set('primary', hex(primary));
+  set('on-primary', '#1e1510');
   set('background', '#000000');
   set('surface', '#000000');
   set('surface-variant', circle);
@@ -48,11 +51,11 @@ function applyAmoled(theme: ReturnType<typeof themeFromSourceColor>) {
   set('primary-container', circle);
   set('on-primary-container', hex(primary));
   set('secondary', hex(primary));
-  set('on-secondary', hex(theme.schemes.dark.onPrimary));
+  set('on-secondary', '#1e1510');
   set('secondary-container', circle);
   set('on-secondary-container', hex(theme.schemes.dark.onSurface));
   set('tertiary', hex(primary));
-  set('on-tertiary', hex(theme.schemes.dark.onPrimary));
+  set('on-tertiary', '#1e1510');
   set('tertiary-container', circle);
   set('on-tertiary-container', hex(theme.schemes.dark.onSurface));
 }
@@ -141,7 +144,7 @@ export default function App() {
         const sourceColor = argbFromHex(settings.colorTheme);
         const theme = themeFromSourceColor(sourceColor);
         applyTheme(theme, { target: document.documentElement, dark: isDark });
-        if (isDark) applyAmoled(theme);
+        if (isDark) applyAmoled(theme, settings.colorTheme);
       } catch (e) {
         console.error("Invalid color applied", e);
       }
