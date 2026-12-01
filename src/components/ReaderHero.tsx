@@ -105,7 +105,7 @@ export function ReaderHero({ onStopReading, books = [] }: ReaderHeroProps) {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
               onClick={handleStart}
-              className="bg-black text-primary px-7 py-3.5 rounded-full font-medium active:scale-95 transition-transform flex items-center justify-center gap-3"
+              className="bg-primary text-on-primary px-7 py-3.5 rounded-full font-medium active:scale-95 transition-transform flex items-center justify-center gap-3"
             >
               <Play className="w-5 h-5 fill-current" />
               {t('startReading')}
@@ -117,7 +117,7 @@ export function ReaderHero({ onStopReading, books = [] }: ReaderHeroProps) {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
               onClick={handleStop}
-              className="bg-black text-primary px-7 py-3.5 rounded-full font-medium active:scale-95 transition-transform flex items-center justify-center gap-3"
+              className="bg-primary text-on-primary px-7 py-3.5 rounded-full font-medium active:scale-95 transition-transform flex items-center justify-center gap-3"
             >
               <Square className="w-5 h-5 fill-current" />
               {t('stopReading')}

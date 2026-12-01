@@ -17,14 +17,14 @@
           document.documentElement.lang = settings.language;
         }
 
-        // "Jesień": always dark.
-        const isDark = true;
+        // "Papier": always light.
+        const isDark = false;
 
         if (isDark) {
           document.documentElement.classList.add('dark');
           document.documentElement.style.backgroundColor = '#000000';
         } else {
-          document.documentElement.style.backgroundColor = '#FEF7FF';
+          document.documentElement.style.backgroundColor = '#FFFFFF';
         }
       } catch (e) {}
     </script>

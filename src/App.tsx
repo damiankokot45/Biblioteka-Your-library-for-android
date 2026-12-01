@@ -28,36 +28,37 @@ const TABS: { id: AppTab; labelKey: string; icon: React.ElementType }[] = [
 type SortOption = 'date' | 'title' | 'author' | 'rating';
 
 /**
- * AMOLED style (owner's request, Nov 2026): in the dark theme the background is pure black, cards are nearly black with a
- * thin line in the lead colour, and every container role is the same dark tone - only the lead colour (primary) shows.
- * `tone(n)` of the neutral palette keeps a faint tint of the chosen colour.
+ * "Papier" (owner, 1 Dec 2026: every app in the style of the Minimalizm launcher): white paper, ink black, grey hairlines, NO colour.
+ * Always light; the colour and theme choices in Settings no longer change the look.
  */
-function applyAmoled(theme: ReturnType<typeof themeFromSourceColor>, lead: string) {
+function applyPaper() {
   const root = document.documentElement.style;
-  const hex = (argb: number) => '#' + (argb & 0xffffff).toString(16).padStart(6, '0');
   const set = (name: string, value: string) => root.setProperty('--md-sys-color-' + name, value);
-  const n = theme.palettes.neutral;
-  const circle = hex(n.tone(12));
-  // The chosen colour itself is the lead colour ("Jesień": #dcc0ac exactly, not Material You's re-tinted tone).
-  const primary = argbFromHex(lead);
-  const pr = (primary >> 16) & 255, pg = (primary >> 8) & 255, pb = primary & 255;
-  const line = '#' + [pr, pg, pb].map(c => Math.round(c * 0.14).toString(16).padStart(2, '0')).join('');
-  set('primary', hex(primary));
-  set('on-primary', '#1e1510');
-  set('background', '#000000');
-  set('surface', '#000000');
-  set('surface-variant', circle);
-  set('outline-variant', line);
-  set('primary-container', circle);
-  set('on-primary-container', hex(primary));
-  set('secondary', hex(primary));
-  set('on-secondary', '#1e1510');
-  set('secondary-container', circle);
-  set('on-secondary-container', hex(theme.schemes.dark.onSurface));
-  set('tertiary', hex(primary));
-  set('on-tertiary', '#1e1510');
-  set('tertiary-container', circle);
-  set('on-tertiary-container', hex(theme.schemes.dark.onSurface));
+  const ink = '#0a0a0a';
+  set('primary', ink);
+  set('on-primary', '#ffffff');
+  set('primary-container', '#f3f3f3');
+  set('on-primary-container', ink);
+  set('secondary', '#2e2e2e');
+  set('on-secondary', '#ffffff');
+  set('secondary-container', '#f3f3f3');
+  set('on-secondary-container', ink);
+  set('tertiary', '#2e2e2e');
+  set('on-tertiary', '#ffffff');
+  set('tertiary-container', '#f3f3f3');
+  set('on-tertiary-container', ink);
+  set('error', ink);
+  set('on-error', '#ffffff');
+  set('error-container', '#f3f3f3');
+  set('on-error-container', ink);
+  set('background', '#ffffff');
+  set('on-background', ink);
+  set('surface', '#ffffff');
+  set('on-surface', ink);
+  set('surface-variant', '#f3f3f3');
+  set('on-surface-variant', '#6b6b6b');
+  set('outline', '#6b6b6b');
+  set('outline-variant', '#e4e4e4');
 }
 
 export default function App() {
@@ -90,8 +91,8 @@ export default function App() {
     const saved = localStorage.getItem('biblioteka_settings');
     
     let defaultSettings: UserSettings = {
-      themeMode: 'dark', 
-      colorTheme: '#dcc0ac', 
+      themeMode: 'light', 
+      colorTheme: '#0a0a0a', 
       language: 'en'
     };
     
@@ -100,9 +101,9 @@ export default function App() {
     
     // "Jesień" (30 Nov 2026): the owner's brown #DCC0AC replaces the old orange default; the theme is always dark.
     if (!parsedSettings.colorTheme || !parsedSettings.colorTheme.startsWith('#') || parsedSettings.colorTheme.toLowerCase() === '#e09b69') {
-      parsedSettings.colorTheme = '#dcc0ac';
+      parsedSettings.colorTheme = '#0a0a0a';
     }
-    parsedSettings.themeMode = 'dark';
+    parsedSettings.themeMode = 'light';
     if (!parsedSettings.language) {
       parsedSettings.language = 'en';
     }
@@ -130,8 +131,8 @@ export default function App() {
     localStorage.setItem('biblioteka_settings', JSON.stringify(settings));
 
     const applyAppTheme = () => {
-      // Always dark ("Jesień"): the light/system choice in Settings no longer changes the look.
-      const isDark = true;
+      // Always light ("Papier"): the light/dark/system choice in Settings no longer changes the look.
+      const isDark = false;
       
       if (isDark) {
         document.documentElement.classList.add('dark');
@@ -144,7 +145,7 @@ export default function App() {
         const sourceColor = argbFromHex(settings.colorTheme);
         const theme = themeFromSourceColor(sourceColor);
         applyTheme(theme, { target: document.documentElement, dark: isDark });
-        if (isDark) applyAmoled(theme, settings.colorTheme);
+        applyPaper();
       } catch (e) {
         console.error("Invalid color applied", e);
       }
