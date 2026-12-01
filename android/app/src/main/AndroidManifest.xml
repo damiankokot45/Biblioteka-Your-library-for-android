@@ -32,6 +32,12 @@
             android:exported="true"
             android:readPermission="com.biblioteka.app.permission.READ_SUMMARY" />
 
+        <!-- "Szyna dnia": the book you read as a card. Read-only; the caller is checked in code (a known reader + the same signing key). -->
+        <provider
+            android:name=".DayFeed"
+            android:authorities="${applicationId}.dayfeed"
+            android:exported="true" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
