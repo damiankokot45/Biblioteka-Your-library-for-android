@@ -1094,6 +1094,27 @@ export function SettingsModal({
                 <div className="h-px bg-outline-variant/30 w-full" />
 
                 <div className="flex flex-col gap-2">
+                  <SettingItem
+                    icon={Palette}
+                    title={t("wallpaperColors")}
+                    subtitle={t("wallpaperColorsHint")}
+                    onClick={() =>
+                      onChange({ ...settings, wallpaperColors: settings.wallpaperColors === false })
+                    }
+                    hideArrow
+                    iconBg="bg-primary/15"
+                    iconColor="text-primary"
+                    rightElement={
+                      <div
+                        data-testid="wallpaper-colors-switch"
+                        className={`w-6 h-6 rounded-full flex items-center justify-center ${
+                          settings.wallpaperColors === false ? "bg-surface-variant" : "bg-primary"
+                        }`}
+                      >
+                        {settings.wallpaperColors !== false && <Check className="w-4 h-4 text-on-primary" />}
+                      </div>
+                    }
+                  />
                   <div className="px-2 pb-2">
                     <span className="text-[0.85rem] font-semibold text-primary uppercase tracking-wider">
                       {t("accentColor")}

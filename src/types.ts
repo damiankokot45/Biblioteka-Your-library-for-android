@@ -24,4 +24,6 @@ export interface UserSettings {
   themeMode: AppThemeMode;
   colorTheme: AppColorTheme;
   language: Language;
+  /** Material You (4 Dec 2026): colours from the wallpaper. Missing = on (an old saved setting gets it too). */
+  wallpaperColors?: boolean;
 }

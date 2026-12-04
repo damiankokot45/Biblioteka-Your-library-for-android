@@ -12,6 +12,7 @@ import { ReaderHero } from './components/ReaderHero';
 import { ReadingSessionModal } from './components/ReadingSessionModal';
 import { StatsDashboard } from './components/StatsDashboard';
 import { publishReading } from './lib/glance';
+import { systemSeed } from './lib/systemColors';
 import { Plus, BookOpen, ArrowUpDown, Settings, Bookmark, Library, BookCheck, Search, X, BarChart2 } from 'lucide-react';
 import { LanguageContext, getTranslation } from './lib/i18n';
 
@@ -127,12 +128,19 @@ export default function App() {
   // The launcher shows what is being read (see lib/glance.ts).
   useEffect(() => { publishReading(books); }, [books]);
 
+  // Material You: the accent Android took from the wallpaper (null on older Androids / in a browser).
+  const [seed, setSeed] = useState<string | null>(null);
+  useEffect(() => {
+    systemSeed().then(setSeed);
+  }, []);
+  const wallpaper = settings.wallpaperColors !== false && seed !== null;
+
   useEffect(() => {
     localStorage.setItem('biblioteka_settings', JSON.stringify(settings));
 
     const applyAppTheme = () => {
-      // Always light ("Papier"): the light/dark/system choice in Settings no longer changes the look.
-      const isDark = false;
+      // Material You (4 Dec 2026): with wallpaper colours the look follows the system's light/dark; otherwise "Papier" (always light, no colour).
+      const isDark = wallpaper && window.matchMedia('(prefers-color-scheme: dark)').matches;
       
       if (isDark) {
         document.documentElement.classList.add('dark');
@@ -142,10 +150,10 @@ export default function App() {
 
       // Material You color generation
       try {
-        const sourceColor = argbFromHex(settings.colorTheme);
+        const sourceColor = argbFromHex(wallpaper && seed ? seed : settings.colorTheme);
         const theme = themeFromSourceColor(sourceColor);
         applyTheme(theme, { target: document.documentElement, dark: isDark });
-        applyPaper();
+        if (!wallpaper) applyPaper();
       } catch (e) {
         console.error("Invalid color applied", e);
       }
@@ -156,12 +164,12 @@ export default function App() {
     // Keep <html lang="..."> in sync with the selected language
     document.documentElement.lang = settings.language;
 
-    if (settings.themeMode === 'system') {
+    if (wallpaper) {
       const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
       mediaQuery.addEventListener('change', applyAppTheme);
       return () => mediaQuery.removeEventListener('change', applyAppTheme);
     }
-  }, [settings]);
+  }, [settings, wallpaper, seed]);
 
   const handleSaveBook = (bookData: Omit<Book, 'id' | 'addedAt'>) => {
     if (editingBook) {
