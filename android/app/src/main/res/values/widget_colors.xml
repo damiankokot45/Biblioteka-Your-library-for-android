@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kolory widżetów; launcher sam wybiera jasne albo ciemne. Od Androida 12 z tapety. -->
+<resources>
+    <color name="widget_card">#FFEDEDF4</color>
+    <color name="widget_on_card">#FF191C20</color>
+    <color name="widget_muted">#FF43474E</color>
+    <color name="widget_primary">#FF3F5F90</color>
+    <color name="widget_on_primary">#FFFFFFFF</color>
+    <color name="widget_goal">#FFD6E3FF</color>
+    <color name="widget_on_goal">#FF254777</color>
+    <color name="widget_bar">#FFC4D2EE</color>
+    <color name="widget_mono_card">#FFF3F3F3</color>
+    <color name="widget_mono_on_card">#FF0A0A0A</color>
+    <color name="widget_mono_muted">#FF5C5C5C</color>
+    <color name="widget_mono_primary">#FF0A0A0A</color>
+    <color name="widget_mono_on_primary">#FFFFFFFF</color>
+    <color name="widget_mono_goal">#FFDEDEDE</color>
+    <color name="widget_mono_on_goal">#FF0A0A0A</color>
+    <color name="widget_mono_bar">#FFC9C9C9</color>
+</resources>

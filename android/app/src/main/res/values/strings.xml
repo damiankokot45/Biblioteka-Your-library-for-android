@@ -1,7 +1,245 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English, also the default -->
 <resources>
-    <string name="app_name">Biblioteka</string>
-    <string name="title_activity_main">Biblioteka</string>
-    <string name="package_name">com.biblioteka.app</string>
-    <string name="custom_url_scheme">com.biblioteka.app</string>
+    <string name="app_name" translatable="false">Biblioteka</string>
+    <string name="title">Title</string>
+    <string name="author">Author</string>
+    <string name="back">Back</string>
+    <string name="close">Close</string>
+    <string name="cancel">Cancel</string>
+    <string name="done">Done</string>
+    <string name="save">Save</string>
+    <string name="undo">Undo</string>
+    <string name="clear">Clear</string>
+    <string name="one_less">One less</string>
+    <string name="one_more">One more</string>
+    <string name="settings">Settings</string>
+    <string name="tab_shelves">Shelves</string>
+    <string name="tab_year">Year</string>
+    <string name="my_year">My year</string>
+    <string name="shelf_to_read">Up next</string>
+    <string name="shelf_reading">Reading</string>
+    <string name="shelf_read">Read</string>
+    <string name="status_read">Read</string>
+    <string name="shelf">Shelf</string>
+    <string name="nothing_now">You are not reading anything</string>
+    <string name="nothing_now_hint">Pick a book from the queue or add a new one.</string>
+    <string name="nothing_now_add">Add your first book with the plus button.</string>
+    <string name="next_in_queue">Next in the queue</string>
+    <string name="queue_empty">The queue is empty.</string>
+    <string name="whole_queue">Whole queue (%1$d)</string>
+    <string name="start">Start</string>
+    <string name="this_year">This year</string>
+    <string name="old_failed">Your books have not been moved yet</string>
+    <string name="old_failed_hint">They are safe in the data of the previous version. Nothing has been deleted.</string>
+    <string name="old_moving">Moving your books to the new version…</string>
+    <string name="try_again">Try again</string>
+    <string name="open_book">Open: %1$s</string>
+    <string name="finish_about">At this pace you will finish around %1$s</string>
+    <string name="read">Read</string>
+    <string name="reading_for">Reading: %1$s</string>
+    <string name="change_page">Change page</string>
+    <string name="give_pages">Enter the page count</string>
+    <string name="last_7_days">Last 7 days</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="day_line">%1$s: %2$s</string>
+    <string name="not_yet">nothing yet</string>
+    <string name="no_reading">no reading</string>
+    <string name="together">%1$s in total</string>
+    <string name="together_word">in total</string>
+    <string name="search_hint">Title, author or notes</string>
+    <string name="view_shelves">Shelves</string>
+    <string name="view_list">List</string>
+    <string name="order_recent">Recent</string>
+    <string name="order_rating">Rating</string>
+    <string name="no_books">There are no books here yet. Add one with the plus button.</string>
+    <string name="not_found">No such book. Add it with the plus button.</string>
+    <string name="shelf_empty">Empty. Drag a book here with your finger.</string>
+    <string name="no_date">No date</string>
+    <string name="previous_year">Previous year</string>
+    <string name="next_year">Next year</string>
+    <string name="months">Months</string>
+    <string name="month_empty">No finished book this month.</string>
+    <string name="in_total">In total</string>
+    <string name="pages_title">Pages</string>
+    <string name="in_finished">in finished books</string>
+    <string name="pages_unknown">no page counts</string>
+    <string name="time_title">Time</string>
+    <string name="time_unknown">not measured</string>
+    <string name="minutes_word">min</string>
+    <string name="average">Average rating</string>
+    <string name="out_of_5">out of 5</string>
+    <string name="no_ratings">no ratings</string>
+    <string name="longest">Longest</string>
+    <string name="authors">Favourite authors</string>
+    <string name="edit_book">Edit book</string>
+    <string name="delete_book">Delete book</string>
+    <string name="your_rating">Your rating</string>
+    <string name="rate_book">Rate the book</string>
+    <string name="stars_of">Rating %1$d out of 5</string>
+    <string name="finished_on">Finished %1$s</string>
+    <string name="give_date">Add the finish date</string>
+    <string name="notes">Notes</string>
+    <string name="notes_hint">What is worth remembering?</string>
+    <string name="reading_title">Reading</string>
+    <string name="pages_an_hour">pages an hour</string>
+    <string name="close_unsaved">Close without saving</string>
+    <string name="from_page">from page %1$d</string>
+    <string name="h">h</string>
+    <string name="min">min</string>
+    <string name="you_read">You are reading</string>
+    <string name="paused">Paused</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="finish">Finish</string>
+    <string name="new_book">New book</string>
+    <string name="add_book">Add a book</string>
+    <string name="add_to_shelf">Add to the shelf</string>
+    <string name="save_changes">Save changes</string>
+    <string name="take_photo">Take a photo</string>
+    <string name="from_gallery">From gallery</string>
+    <string name="remove_photo">Remove photo</string>
+    <string name="cover_hint">Without a photo the cover draws itself.</string>
+    <string name="page_count">Page count</string>
+    <string name="page_title">Page</string>
+    <string name="which_page">Which page are you on?</string>
+    <string name="which_page_end">Which page did you stop on?</string>
+    <string name="title_and_time">%1$s, %2$s</string>
+    <string name="long_session">That is a long time. How much was reading?</string>
+    <string name="long_all">All of it</string>
+    <string name="last_page">That is the last page</string>
+    <string name="pages_further">%1$s further than before</string>
+    <string name="pages_back">%1$s earlier than before</string>
+    <string name="was_page">Before: page %1$d</string>
+    <string name="finished_it">Finished</string>
+    <string name="finished_it_now">Finished!</string>
+    <string name="how_many_pages">How many pages does the book have?</string>
+    <string name="finished_title">Finished: %1$s</string>
+    <string name="time_of_reading">%1$s of reading</string>
+    <string name="goal_reached">You have reached this year\'s goal!</string>
+    <string name="nth_book">Book number %1$d this year</string>
+    <string name="look">Look</string>
+    <string name="colors">Colours</string>
+    <string name="from_wallpaper">From wallpaper</string>
+    <string name="black_white">Black and white</string>
+    <string name="theme">Theme</string>
+    <string name="like_phone">Like the phone</string>
+    <string name="light">Light</string>
+    <string name="dark">Dark</string>
+    <string name="goal">Goal</string>
+    <string name="year_goal">Goal for the year</string>
+    <string name="off">Off</string>
+    <string name="how_many">How many books</string>
+    <string name="other">Other</string>
+    <string name="language">Language</string>
+    <string name="backup">Backup</string>
+    <string name="backup_hint">Save to a file and restore from it</string>
+    <string name="backup_about">One file with all books, covers, notes and reading time. Files from the previous version work too.</string>
+    <string name="export">Save a backup</string>
+    <string name="export_hint">You choose where</string>
+    <string name="import_">Restore a backup</string>
+    <string name="import_hint">Replaces the current books, with undo</string>
+    <string name="clear_all">Delete all data</string>
+    <string name="clear_all_hint">You will be asked to confirm</string>
+    <string name="clear_all_question">Delete all books?</string>
+    <string name="clear_all_text">Books, covers, notes and reading time will be gone. This cannot be undone, so save a backup first.</string>
+    <string name="clear_all_yes">Delete everything</string>
+    <string name="about">About</string>
+    <string name="version">Version %1$s</string>
+    <string name="privacy">The app does not use the internet. Books stay on this phone.</string>
+    <string name="license">Licence</string>
+    <string name="license_hint">MIT, open source</string>
+    <string name="report">Report a problem</string>
+    <string name="said_added">Added: %1$s</string>
+    <string name="said_saved">Changes saved</string>
+    <string name="said_deleted">Deleted: %1$s</string>
+    <string name="said_moved">%1$s is now on “%2$s”</string>
+    <string name="said_other_saved">Saved the time of the previous book: %1$s</string>
+    <string name="said_not_saved">Reading time was not saved</string>
+    <string name="said_page">Saved page %1$d</string>
+    <string name="said_exported">Backup saved</string>
+    <string name="said_export_failed">The backup could not be saved</string>
+    <string name="said_imported">Restored: %1$s</string>
+    <string name="said_import_failed">This file is not a backup of Biblioteka</string>
+    <string name="said_cleared">All data deleted</string>
+    <string name="said_old_moved">Moved from the previous version: %1$s</string>
+    <string name="time_min">%1$d min</string>
+    <string name="time_h">%1$d h</string>
+    <string name="time_h_min">%1$d h %2$d min</string>
+    <string name="line_reading">page %1$d of %2$d</string>
+    <string name="line_reading_no_total">page %1$d</string>
+    <string name="line_queue">in the queue, %1$s</string>
+    <string name="line_queue_only">in the queue</string>
+    <string name="line_read">read</string>
+    <string name="widget_page_of">page %1$d of %2$d</string>
+    <string name="widget_page">page %1$d</string>
+    <string name="widget_nothing">You are not reading anything</string>
+    <string name="widget_choose">Choose a book</string>
+    <string name="widget_now">Reading now</string>
+    <string name="widget_goal">Goal for the year</string>
+    <string name="widget_read">Read</string>
+    <string name="widget_week">Last 7 days</string>
+    <string name="widget_now_about">The book you are reading, its page and a Read button</string>
+    <string name="widget_goal_about">Books finished this year</string>
+    <string name="widget_read_about">Starts the reading timer with one tap</string>
+    <string name="widget_week_about">Reading time day by day</string>
+    <string name="license_text">You may use, change and share this app free of charge.\n\nMaterial Symbols: Apache License 2.0. Google Sans Flex: SIL Open Font License 1.1.</string>
+    <plurals name="pages">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+    <plurals name="books">
+        <item quantity="one">%1$d book</item>
+        <item quantity="other">%1$d books</item>
+    </plurals>
+    <plurals name="books_word">
+        <item quantity="one">book</item>
+        <item quantity="other">books</item>
+    </plurals>
+    <plurals name="books_in_year">
+        <item quantity="one">book in %1$d</item>
+        <item quantity="other">books in %1$d</item>
+    </plurals>
+    <plurals name="books_in_year_goal">
+        <item quantity="one">%1$d book in %2$d</item>
+        <item quantity="other">%1$d books in %2$d</item>
+    </plurals>
+    <plurals name="of_goal">
+        <item quantity="one">of %1$d book in %2$d</item>
+        <item quantity="other">of %1$d books in %2$d</item>
+    </plurals>
+    <plurals name="widget_of_goal">
+        <item quantity="one">of %1$d book</item>
+        <item quantity="other">of %1$d books</item>
+    </plurals>
+    <plurals name="of_pages">
+        <item quantity="one">of %1$d page</item>
+        <item quantity="other">of %1$d pages</item>
+    </plurals>
+    <plurals name="page_word">
+        <item quantity="one">page</item>
+        <item quantity="other">pages</item>
+    </plurals>
+    <plurals name="pages_left">
+        <item quantity="one">%1$d page left</item>
+        <item quantity="other">%1$d pages left</item>
+    </plurals>
+    <plurals name="in_n_of_books">
+        <item quantity="one">in %1$d of %2$d book</item>
+        <item quantity="other">in %1$d of %2$d books</item>
+    </plurals>
+    <plurals name="hours_word">
+        <item quantity="one">hour</item>
+        <item quantity="other">hours</item>
+    </plurals>
+    <string-array name="weekdays">
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+        <item>Sat</item>
+        <item>Sun</item>
+    </string-array>
 </resources>

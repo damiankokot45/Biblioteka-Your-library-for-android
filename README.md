@@ -11,7 +11,7 @@
 
 <div align="center">
 
-[Features](#-features) • [Privacy](#-privacy) • [Tech Stack](#-tech-stack) • [Contact](#%EF%B8%8F-contact) • [License](#%EF%B8%8F-license)
+[Features](#-android-20--a-native-app) • [Privacy](#-privacy) • [Tech Stack](#-tech-stack) • [Contact](#%EF%B8%8F-contact) • [License](#%EF%B8%8F-license)
 
 </div>
 
@@ -21,7 +21,28 @@
 
 ---
 
-## ✨ Features
+## 📱 Android 2.0 — a native app
+
+Since version 2.0.0 the Android app in [`android/`](android) is written in **Kotlin + Jetpack Compose** (Material 3 Expressive, colours from the wallpaper or black and white). It no longer wraps the web app, and Capacitor is gone from it. The web app in the repository root (`src/`) stays as it was in 1.2.
+
+- **Three views** — *Reading* (the current book, page, finish estimate, last 7 days), *Shelves* (drag books with your finger), *Year* (goal, months, totals)
+- **Reading timer** that saves its time, a page ruler, drawn covers for books without a photo, undo everywhere, predictive back
+- **Four home screen widgets** — reading now, yearly goal, read, last 7 days
+- **Data from 1.x moves by itself** on the first start; the old storage is left untouched. JSON backups from 1.x can be restored
+- **5 languages** — English, Polish, German, Spanish, French
+- **No `INTERNET` permission** and no runtime permissions; minSdk 26 (Android 8.0), targetSdk 36
+
+Dependencies (all from Google Maven / Maven Central, versions pinned in `android/gradle/libs.versions.toml`): Compose + Material 3, AndroidX activity / core / lifecycle / splashscreen, kotlinx coroutines and serialization. Tests only: JUnit, Robolectric, Roborazzi. The font is Google Sans Flex (SIL OFL 1.1), the icons are Material Symbols (Apache 2.0).
+
+```bash
+cd android
+./gradlew assemblePhone            # APK
+./gradlew testDebugUnitTest        # logic tests; add -PandroidAllDir=<dir with android-all> for screens, widgets and storage
+```
+
+---
+
+## ✨ Features of the web app (1.x)
 
 - **Three-shelf model** — *To Read*, *Reading*, *Read* — with drag-and-drop re-ordering
 - **Reading session timer** — log how long you spent with a book and the page you reached
@@ -40,10 +61,10 @@
 
 Biblioteka is built around one principle: **your data is yours alone.**
 
-- Everything lives in `localStorage` or, on Android, in the app's private sandbox
+- Everything lives in `localStorage` (web) or in the app's private sandbox (Android)
 - **No** account · **No** server · **No** analytics · **No** crash reporter · **No** ads
 - The Android build requests **no runtime permissions**
-- It can tell *one* other app — the owner's launcher, only if signed with the same key — which books are on the *Reading* shelf (read-only provider, signature permission)
+- It can tell the owner's other apps — only those signed with the same key — which books are on the *Reading* shelf (read-only provider, signature permission)
 - The app makes **zero network requests** — no `INTERNET` permission declared
 
 The full privacy policy is available in-app under *Settings → About*, translated into all 29 supported languages.
@@ -61,8 +82,7 @@ The full privacy policy is available in-app under *Settings → About*, translat
 | Theming | @material/material-color-utilities |
 | Drag & Drop | @hello-pangea/dnd |
 | Build | Vite 6 + vite-plugin-pwa (Workbox) |
-| Mobile shell | Capacitor 8 |
-| Android | minSdk 24 (Android 7.0), targetSdk 36, Java 21 |
+| Android | native, see above (until 1.2: Capacitor 8) |
 
 ---
 

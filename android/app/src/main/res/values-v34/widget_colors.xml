@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kolory widżetów; launcher sam wybiera jasne albo ciemne. Od Androida 12 z tapety. -->
+<resources>
+    <color name="widget_card">@android:color/system_surface_container_light</color>
+    <color name="widget_on_card">@android:color/system_on_surface_light</color>
+    <color name="widget_muted">@android:color/system_on_surface_variant_light</color>
+    <color name="widget_primary">@android:color/system_primary_light</color>
+    <color name="widget_on_primary">@android:color/system_on_primary_light</color>
+    <color name="widget_goal">@android:color/system_primary_container_light</color>
+    <color name="widget_on_goal">@android:color/system_on_primary_container_light</color>
+    <color name="widget_bar">@android:color/system_accent2_200</color>
+</resources>

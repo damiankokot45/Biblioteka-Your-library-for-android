@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" tools:ignore="ContentDescription,HardcodedText">
+    <ImageView android:id="@+id/back" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:scaleType="fitXY" android:src="@drawable/widget_card" />
+    <LinearLayout android:id="@+id/content" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:padding="14dp">
+        <ImageView android:id="@+id/cover" android:layout_width="wrap_content" android:layout_height="match_parent" android:adjustViewBounds="true" android:importantForAccessibility="no" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="14dp" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/title" style="@style/WidgetStrong" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="2" android:textSize="18sp" />
+            <TextView android:id="@+id/author" style="@style/WidgetText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:ellipsize="end" android:maxLines="1" android:textSize="13sp" />
+            <FrameLayout android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
+            <TextView android:id="@+id/page" style="@style/WidgetStrong" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:textSize="14sp" />
+            <FrameLayout android:id="@+id/progress" android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="6dp">
+                <ImageView android:id="@+id/track" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:scaleType="fitXY" />
+                <ImageView android:id="@+id/done" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:scaleType="fitXY" />
+            </FrameLayout>
+            <FrameLayout android:id="@+id/read" android:layout_width="wrap_content" android:layout_height="44dp" android:layout_marginTop="10dp">
+                <ImageView android:id="@+id/pill" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:scaleType="fitXY" android:src="@drawable/widget_pill" />
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="14dp" android:paddingEnd="18dp">
+                    <ImageView android:id="@+id/play" android:layout_width="22dp" android:layout_height="22dp" android:importantForAccessibility="no" android:src="@drawable/ms_play_arrow_fill" />
+                    <TextView android:id="@+id/read_text" style="@style/WidgetStrong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:maxLines="1" android:text="@string/read" android:textSize="15sp" />
+                </LinearLayout>
+            </FrameLayout>
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/empty" style="@style/WidgetStrong" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:padding="16dp" android:text="@string/widget_nothing" android:textSize="16sp" android:visibility="gone" />
+</FrameLayout>

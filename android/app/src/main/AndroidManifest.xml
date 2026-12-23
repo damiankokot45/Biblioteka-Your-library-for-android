@@ -1,51 +1,90 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Aplikacja działa bez internetu: nie ma tu (i ma nie być) uprawnienia INTERNET. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Only apps signed with the same key (the owner's launcher) may read what is being read. -->
+
+    <!-- Tylko aplikacje podpisane tym samym kluczem (launcher, Wyspa) mogą czytać, co jest teraz czytane. -->
     <permission
         android:name="com.biblioteka.app.permission.READ_SUMMARY"
         android:protectionLevel="signature" />
 
+    <queries>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+    </queries>
+
     <application
+        android:name=".BibliotekaApplication"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/AppTheme">
+        android:theme="@style/Theme.Biblioteka.Starting">
+
         <activity
-            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
             android:name=".MainActivity"
-            android:label="@string/title_activity_main"
-            android:theme="@style/AppTheme.NoActionBarLaunch"
+            android:exported="true"
             android:launchMode="singleTask"
-            android:exported="true">
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
-        <!-- Read-only "currently reading" list for the owner's launcher (signature permission + package allow-list). -->
+        <!-- Lista „teraz czytam” dla launchera właściciela: uprawnienie na podpis i lista dozwolonych aplikacji. -->
         <provider
             android:name=".GlanceProvider"
             android:authorities="com.biblioteka.app.glance"
             android:exported="true"
             android:readPermission="com.biblioteka.app.permission.READ_SUMMARY" />
 
-        <!-- "Szyna dnia": the book you read as a card. Read-only; the caller is checked in code (a known reader + the same signing key). -->
+        <!-- „Szyna dnia”: czytana książka jako karta. Tylko odczyt; czytającego sprawdza kod (znana aplikacja + ten sam klucz). -->
         <provider
             android:name=".DayFeed"
             android:authorities="${applicationId}.dayfeed"
             android:exported="true" />
 
+        <!-- Miejsce, w które aparat zapisuje zdjęcie okładki. -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
             android:exported="false"
             android:grantUriPermissions="true">
-            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
         </provider>
-    </application>
 
-    <!-- No runtime permissions required — app is fully offline and writes only to private cache -->
+        <receiver
+            android:name=".widget.NowWidget"
+            android:exported="true"
+            android:label="@string/widget_now">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_now_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.GoalWidget"
+            android:exported="true"
+            android:label="@string/widget_goal">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_goal_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.ReadWidget"
+            android:exported="true"
+            android:label="@string/widget_read">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_read_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.WeekWidget"
+            android:exported="true"
+            android:label="@string/widget_week">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_week_info" />
+        </receiver>
+    </application>
 </manifest>
