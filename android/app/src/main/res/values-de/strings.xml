@@ -159,6 +159,8 @@
     <string name="said_page">Seite %1$d gespeichert</string>
     <string name="said_exported">Sicherung gespeichert</string>
     <string name="said_export_failed">Sicherung konnte nicht gespeichert werden</string>
+    <string name="said_unsaved">Änderungen konnten nicht gespeichert werden. Gib Speicher frei und komm zurück.</string>
+    <string name="said_damaged">Die Bücherdatei war nicht lesbar. Lade eine Sicherung in den Einstellungen.</string>
     <string name="said_imported">Geladen: %1$s</string>
     <string name="said_import_failed">Diese Datei ist keine Sicherung von Biblioteka</string>
     <string name="said_cleared">Alle Daten gelöscht</string>

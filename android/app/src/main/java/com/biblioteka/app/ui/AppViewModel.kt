@@ -13,6 +13,7 @@ import com.biblioteka.app.data.OldApp
 import com.biblioteka.app.data.Running
 import com.biblioteka.app.data.Shelf
 import com.biblioteka.app.domain.atPage
+import com.biblioteka.app.domain.back
 import com.biblioteka.app.domain.change
 import com.biblioteka.app.domain.current
 import com.biblioteka.app.domain.finished
@@ -67,9 +68,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun now(): Long = clock()
 
-    /** Po powrocie do aplikacji mógł się zmienić dzień. */
+    init {
+        if (library.damaged) say(R.string.said_damaged)
+        viewModelScope.launch { library.unsaved.collect { if (it) say(R.string.said_unsaved) } }
+    }
+
+    /** Po powrocie do aplikacji mógł się zmienić dzień, a w telefonie znaleźć miejsce na zapis. */
     fun refreshToday() {
         today.value = now().toDate()
+        library.retry()
     }
 
     private fun say(@StringRes text: Int, vararg args: Any, undo: (() -> Unit)? = null) {
@@ -83,10 +90,18 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val before = books.value
         val chosenBefore = chosen.value
         library.update(change)
+        val after = books.value
         return {
-            library.update { before }
+            library.update { it.back(before, after) }
             chosen.value = chosenBefore
         }
+    }
+
+    /** Zatrzymuje zegar czytania i oddaje przepis, jak go przywrócić (chyba że ktoś włączył już nowy). */
+    private fun stopClock(): () -> Unit {
+        val r = running.value ?: return {}
+        store.run(null)
+        return { if (running.value == null) store.run(r) }
     }
 
     // --- Książki ---
@@ -99,8 +114,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun delete(id: String) {
         val book = find(id) ?: return
-        if (running.value?.bookId == id) store.run(null)
-        say(R.string.said_deleted, book.title, undo = edit { list -> list.filterNot { it.id == id } })
+        val clock = if (running.value?.bookId == id) stopClock() else ({})
+        val books = edit { list -> list.filterNot { it.id == id } }
+        say(R.string.said_deleted, book.title) {
+            books()
+            clock()
+        }
     }
 
     /** Na inną półkę; [before] = przed którą książkę wstawić (przeciąganie). Zmiana kolejności na tej samej półce nie potrzebuje komunikatu. */
@@ -186,6 +205,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         // Cofnięcie końca czytania wraca do pytania o stronę, żeby zmierzony czas nie przepadł.
         val undo = {
             undoBooks()
+            // Ocena z arkusza końca książki należy do tej samej czynności.
+            if (done) rate(id, book.rating)
             if (r != null) {
                 store.run(r)
                 sheet.value = again
@@ -222,10 +243,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 ?.let { Backup.parse(it, now()) }?.takeIf { it.books.isNotEmpty() }?.let { library.unpack(it.books) }
         }
         if (list == null) return@launch say(R.string.said_import_failed)
-        store.run(null)
-        val undo = edit { list }
+        val clock = stopClock()
+        val books = edit { list }
         chosen.value = list.current()?.id
-        say(R.string.said_imported, list.size, undo = undo)
+        say(R.string.said_imported, list.size) {
+            books()
+            clock()
+        }
     }
 
     fun clearAll() {

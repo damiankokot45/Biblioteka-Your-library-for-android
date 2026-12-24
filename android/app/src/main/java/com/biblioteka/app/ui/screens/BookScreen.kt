@@ -155,7 +155,7 @@ fun FinishedOn(date: LocalDate?, today: LocalDate, modifier: Modifier = Modifier
     }
     if (open) {
         val max = today.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
-        val state = rememberDatePickerState((date ?: today).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(), yearRange = 1950..today.year, selectableDates = object : SelectableDates {
+        val state = rememberDatePickerState((date ?: today).coerceIn(LocalDate.of(1950, 1, 1), today).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(), yearRange = 1950..today.year, selectableDates = object : SelectableDates {
             override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= max
         })
         DatePickerDialog(

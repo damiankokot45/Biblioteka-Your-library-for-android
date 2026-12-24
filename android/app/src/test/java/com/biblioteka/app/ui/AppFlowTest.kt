@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
@@ -228,6 +229,25 @@ class AppFlowTest {
         rule.waitForIdle()
         assertEquals(20, vm.books.value.size)
         assertEquals("lalka", vm.chosen.value)
+    }
+
+    /** Data z kopii może być z przyszłości albo sprzed 1950: kalendarz ma się otworzyć, a nie zamknąć aplikację. */
+    @Test fun anOddFinishDateStillOpensTheCalendar() {
+        val vm = rule.start()
+        listOf(Sample.now + 400L * 86_400_000, -900_000_000_000).forEach { at ->
+            rule.runOnUiThread { vm.finishedOn("rozm", at) }
+            tag("tab1").performClick()
+            rule.waitForIdle()
+            // Najstarsza książka schodzi na sam dół listy: trzeba do niej przewinąć.
+            tag("shelves").performScrollToNode(androidx.compose.ui.test.hasTestTag("shelf:rozm"))
+            tag("shelf:rozm").performClick()
+            rule.waitText("Twoja ocena")
+            rule.onNode(hasText("Skończona ", substring = true)).performScrollTo().performClick()
+            rule.waitText("Gotowe")
+            click("Gotowe")
+            rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+            rule.waitForIdle()
+        }
     }
 
     @Test fun theFinishDateOpensACalendar() {

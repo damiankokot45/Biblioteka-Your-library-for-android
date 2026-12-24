@@ -59,6 +59,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handle(intent: Intent) {
+        // Wznowienie z listy ostatnich aplikacji oddaje stary intent widżetu: zegar nie rusza drugi raz.
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         if (intent.action == ACTION_READ) vm.openSession.value = vm.running.value?.bookId ?: vm.books.value.current()?.id
     }
 

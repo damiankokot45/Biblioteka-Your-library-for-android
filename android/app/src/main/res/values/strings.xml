@@ -160,6 +160,8 @@
     <string name="said_page">Saved page %1$d</string>
     <string name="said_exported">Backup saved</string>
     <string name="said_export_failed">The backup could not be saved</string>
+    <string name="said_unsaved">Changes could not be saved. Free up space on the phone and come back here.</string>
+    <string name="said_damaged">The books file could not be read. Restore a backup in settings.</string>
     <string name="said_imported">Restored: %1$s</string>
     <string name="said_import_failed">This file is not a backup of Biblioteka</string>
     <string name="said_cleared">All data deleted</string>

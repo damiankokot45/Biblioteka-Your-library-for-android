@@ -199,11 +199,14 @@ class LibraryTest {
 
     @Test fun picturesWithoutABookAreRemovedAtStart() {
         val used = library.covers.saveBase64(picture())!!
-        library.covers.saveBase64(picture())
+        val old = library.covers.saveBase64(picture())!!
+        val form = library.covers.saveBase64(picture())!!
+        File(context.filesDir, "covers/$old").setLastModified(System.currentTimeMillis() - 2 * 86_400_000L)
         library.update { listOf(Book("a", "A", "", Shelf.READING, cover = used)) }
         library.save()
         Library(context)
-        until { File(context.filesDir, "covers").list()!!.toList() == listOf(used) }
+        // Dzisiejsze zdjęcie może być z formularza, który wróci po zamknięciu aplikacji przez system.
+        until { File(context.filesDir, "covers").list()!!.toSet() == setOf(used, form) }
     }
 
     @Test fun aPictureSavedRightAfterStartIsNotRemoved() {
@@ -227,7 +230,57 @@ class LibraryTest {
         assertTrue(fresh.covers.file(name).exists())
     }
 
+    /** Plik jest, ale nie da się go odczytać: to nie jest pusta biblioteka, którą wolno nadpisać. */
+    @Test fun anUnreadableFileIsNotOverwritten() {
+        assertFalse("pierwsze uruchomienie to nie awaria", Library(context).damaged)
+        val file = File(context.filesDir, "books.json")
+        file.mkdirs() // odczyt katalogu kończy się błędem wejścia/wyjścia
+        val lib = Library(context)
+        assertTrue(lib.damaged)
+        assertFalse("stary plik leży pod inną nazwą", file.exists())
+        assertTrue(context.filesDir.listFiles()!!.any { it.name.startsWith("books-uszkodzone") })
+        assertTrue(lib.save(Sample.books))
+    }
+
+    @Test fun aFullPhoneSaysSoAndSavesLater() {
+        val vm = vm()
+        library.save()
+        until { File(context.filesDir, "books.json").isFile }
+        // Katalog w miejscu pliku roboczego: zapis nie ma dokąd pójść, jak przy braku miejsca.
+        val blocked = File(context.filesDir, "books.json.new").also { File(it, "x").mkdirs() }
+        vm.note("lalka", "ważne")
+        until { text(vm) == R.string.said_unsaved }
+        assertEquals("ważne", library.books.value.first().notes)
+        blocked.deleteRecursively()
+        vm.refreshToday()
+        until { !library.unsaved.value }
+        assertEquals("ważne", Library(context).books.value.first().notes)
+    }
+
     // --- Cofnij i zegar ---
+
+    @Test fun undoTakesBackOnlyItsOwnChange() {
+        val vm = vm()
+        vm.read("lalka")
+        AppViewModel.clock = { Sample.now + 5 * 60_000 }
+        vm.delete("lalka")
+        val undo = vm.snack.value!!.undo!!
+        vm.rate("solaris", 5)
+        vm.save(Book("nowa", "Nowa", "", Shelf.TO_READ), isNew = true)
+        undo()
+        val books = library.books.value
+        assertEquals("nowa książka i ocena zostają", listOf("nowa") + Sample.books.map { it.id }, books.map { it.id })
+        assertEquals(5, books.first { it.id == "solaris" }.rating)
+        assertEquals(Sample.books[0], books.first { it.id == "lalka" })
+        assertEquals("zegar czytania wraca", 5, vm.running.value!!.minutes(vm.now()))
+        vm.move("rok", Shelf.READING)
+        val moved = vm.snack.value!!.undo!!
+        vm.note("rok", "Wielki Brat")
+        moved()
+        val rok = library.books.value.first { it.id == "rok" }
+        assertEquals(Sample.books.first { it.id == "rok" }.copy(notes = "Wielki Brat"), rok)
+        assertEquals(listOf("nowa") + Sample.books.map { it.id }, library.books.value.map { it.id })
+    }
 
     @Test fun deleteMoveAndEditCanBeUndone() {
         val vm = vm()

@@ -155,3 +155,46 @@ fun List<Book>.search(query: String, order: Order): List<Book> {
         Order.RATING -> found.sortedByDescending { it.rating }
     }
 }
+
+/**
+ * Cofa jedną czynność ([before] → [after]) na liście, która mogła się już od tego czasu zmienić: oddaje tylko to, co ta czynność
+ * ruszyła, a ocena, notatka czy książka dodana później zostają.
+ */
+fun List<Book>.back(before: List<Book>, after: List<Book>): List<Book> {
+    val old = before.associateBy { it.id }
+    val new = after.associateBy { it.id }
+    val out = mapNotNull { b ->
+        val was = old[b.id]
+        val then = new[b.id]
+        when {
+            was == null -> if (then == null) b else null // tę książkę dodała cofana czynność
+            then == null -> was
+            else -> b.back(was, then)
+        }
+    }.toMutableList()
+    val here = out.mapTo(HashSet()) { it.id }
+    // Usunięte wracają za książkę, za którą stały.
+    before.forEachIndexed { i, b ->
+        if (b.id in new || b.id in here) return@forEachIndexed
+        val at = before.subList(0, i).asReversed().firstNotNullOfOrNull { p -> out.indexOfFirst { it.id == p.id }.takeIf { it >= 0 } }
+        // Stała pierwsza: wraca przed następną, a nie przed książkę dodaną w międzyczasie.
+        val next = before.subList(i + 1, before.size).firstNotNullOfOrNull { p -> out.indexOfFirst { it.id == p.id }.takeIf { it >= 0 } }
+        out.add(at?.plus(1) ?: next ?: 0, b)
+        here += b.id
+    }
+    val order = before.map { it.id }
+    if (order.filter { it in new } == after.map { it.id }.filter { it in old }) return out
+    // Czynność zmieniła kolejność: stare książki stają jak przedtem, dodane później zostają na początku.
+    val (known, added) = out.partition { it.id in old }
+    return added + known.sortedBy { order.indexOf(it.id) }
+}
+
+private fun Book.back(was: Book, then: Book): Book {
+    if (was == then) return this
+    fun <T> of(field: (Book) -> T): T = if (field(was) == field(then)) field(this) else field(was)
+    return Book(
+        id = id, title = of { it.title }, author = of { it.author }, shelf = of { it.shelf }, pages = of { it.pages }, page = of { it.page },
+        rating = of { it.rating }, notes = of { it.notes }, isbn = of { it.isbn }, addedAt = of { it.addedAt }, finishedAt = of { it.finishedAt },
+        lastReadAt = of { it.lastReadAt }, cover = of { it.cover }, sessions = of { it.sessions },
+    )
+}

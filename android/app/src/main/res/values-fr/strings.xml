@@ -159,6 +159,8 @@
     <string name="said_page">Page %1$d enregistrée</string>
     <string name="said_exported">Copie enregistrée</string>
     <string name="said_export_failed">Impossible d\'enregistrer la copie</string>
+    <string name="said_unsaved">Impossible d\'enregistrer. Libérez de l\'espace et revenez ici.</string>
+    <string name="said_damaged">Fichier de livres illisible. Chargez une copie dans les réglages.</string>
     <string name="said_imported">Chargé : %1$s</string>
     <string name="said_import_failed">Ce fichier n\'est pas une copie de Biblioteka</string>
     <string name="said_cleared">Toutes les données supprimées</string>

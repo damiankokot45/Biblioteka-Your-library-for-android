@@ -25,6 +25,14 @@ class Library(private val context: Context) {
     private val json = Json { ignoreUnknownKeys = true }
     private val serializer = ListSerializer(Book.serializer())
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
+
+    /** Zapis był, ale nie dało się go odczytać. Plik leży obok pod nazwą „books-uszkodzone-…”. */
+    var damaged = false
+        private set
+    private val _unsaved = MutableStateFlow(false)
+
+    /** Telefon nie przyjął ostatniego zapisu (zwykle brak miejsca); zmiany są w pamięci, [save] spróbuje znowu. */
+    val unsaved: StateFlow<Boolean> = _unsaved
     private val _books = MutableStateFlow(load())
 
     val covers = Covers(context)
@@ -45,6 +53,11 @@ class Library(private val context: Context) {
         }
     }
 
+    /** Ponowny zapis po tym, jak zabrakło miejsca. */
+    fun retry() {
+        if (_unsaved.value) scope.launch { save() }
+    }
+
     fun update(change: (List<Book>) -> List<Book>) {
         while (true) {
             val old = _books.value
@@ -59,6 +72,7 @@ class Library(private val context: Context) {
             file.startWrite()
         } catch (e: IOException) {
             Log.e(TAG, "Nie można zapisać książek", e)
+            _unsaved.value = true
             return false
         }
         try {
@@ -67,8 +81,10 @@ class Library(private val context: Context) {
         } catch (e: IOException) {
             file.failWrite(out)
             Log.e(TAG, "Nie można zapisać książek", e)
+            _unsaved.value = true
             return false
         }
+        _unsaved.value = false
         publish(books)
         onSaved()
         return true
@@ -80,15 +96,15 @@ class Library(private val context: Context) {
     fun export(): String = Backup.write(_books.value) { b -> b.cover?.let(covers::base64) }
 
     private fun load(): List<Book> {
-        val text = try {
-            file.readFully().decodeToString()
-        } catch (_: IOException) {
-            return emptyList()
-        }
-        return runCatching { json.decodeFromString(serializer, text) }.getOrElse {
-            // Uszkodzony plik zostaje pod inną nazwą, żeby dało się go uratować.
+        val base = file.baseFile
+        // Nie ma pliku = nie ma jeszcze książek. Plik, którego nie da się odczytać, to co innego: pusta lista nadpisałaby go przy pierwszej zmianie.
+        if (!base.exists() && !File(base.path + ".bak").exists()) return emptyList()
+        fun read() = json.decodeFromString(serializer, file.readFully().decodeToString())
+        return runCatching { read() }.recoverCatching { if (it is IOException) read() else throw it }.getOrElse {
             Log.e(TAG, "Uszkodzony plik książek", it)
-            File(context.filesDir, "books.json").copyTo(File(context.filesDir, "books-uszkodzone-${System.currentTimeMillis()}.json"), overwrite = true)
+            damaged = true
+            // Zmiana nazwy udaje się także wtedy, gdy treści nie da się przeczytać albo skopiować.
+            base.renameTo(File(context.filesDir, "books-uszkodzone-${System.currentTimeMillis()}.json"))
             emptyList()
         }
     }

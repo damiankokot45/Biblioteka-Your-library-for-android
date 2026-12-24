@@ -159,6 +159,8 @@
     <string name="said_page">Zapisano stronę %1$d</string>
     <string name="said_exported">Zapisano kopię</string>
     <string name="said_export_failed">Nie udało się zapisać kopii</string>
+    <string name="said_unsaved">Nie udało się zapisać zmian. Zwolnij miejsce w telefonie i wróć tutaj.</string>
+    <string name="said_damaged">Pliku z książkami nie dało się odczytać. Wczytaj kopię w ustawieniach.</string>
     <string name="said_imported">Wczytano: %1$s</string>
     <string name="said_import_failed">Ten plik nie jest kopią Biblioteki</string>
     <string name="said_cleared">Usunięto wszystkie dane</string>

@@ -72,6 +72,15 @@ class AppTest {
         }
     }
 
+    @Test fun comingBackFromRecentsDoesNotStartTheTimerAgain() {
+        AppViewModel.clock = { Sample.now }
+        context.app.library.update { Sample.books }
+        ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java).setAction(MainActivity.ACTION_READ).addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)).use {
+            shadowOf(android.os.Looper.getMainLooper()).idle()
+            assertEquals(null, context.app.settings.running.value)
+        }
+    }
+
     @Test fun theReadWidgetWithoutABookJustOpensTheApp() {
         context.app.library.update { Sample.books.filter { it.shelf != Shelf.READING } }
         ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java).setAction(MainActivity.ACTION_READ)).use {

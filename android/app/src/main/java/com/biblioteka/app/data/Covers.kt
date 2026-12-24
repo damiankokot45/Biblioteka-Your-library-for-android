@@ -54,10 +54,13 @@ class Covers(private val context: Context) {
 
     fun base64(name: String): String? = runCatching { Base64.encodeToString(file(name).readBytes(), Base64.NO_WRAP) }.getOrNull()
 
-    /** Zdjęcia, do których nie prowadzi żadna z tych książek. */
-    fun orphans(books: List<Book>): List<File> {
+    /**
+     * Zdjęcia, do których nie prowadzi żadna z tych książek. Dzisiejsze zostają: formularz mógł je zapisać, zanim system
+     * zamknął aplikację w tle, i po powrocie wciąż ma je na ekranie.
+     */
+    fun orphans(books: List<Book>, now: Long = System.currentTimeMillis()): List<File> {
         val used = books.mapNotNull { it.cover }.toSet()
-        return dir.listFiles()?.filterNot { it.name in used }.orEmpty()
+        return dir.listFiles()?.filterNot { it.name in used || now - it.lastModified() < DAY }.orEmpty()
     }
 
     fun clear() {
@@ -81,5 +84,6 @@ class Covers(private val context: Context) {
 
     private companion object {
         const val MAX_SIDE = 800
+        const val DAY = 86_400_000L
     }
 }
