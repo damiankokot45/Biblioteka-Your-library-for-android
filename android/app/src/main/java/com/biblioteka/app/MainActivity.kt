@@ -18,7 +18,6 @@ import com.biblioteka.app.domain.current
 import com.biblioteka.app.ui.AppViewModel
 import com.biblioteka.app.ui.BibliotekaApp
 import com.biblioteka.app.ui.theme.BibliotekaTheme
-import com.biblioteka.app.ui.theme.isDarkTheme
 
 class MainActivity : ComponentActivity() {
     private val vm: AppViewModel by viewModels()
@@ -35,17 +34,19 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) handle(intent)
         setContent {
             val settings by vm.settings.collectAsStateWithLifecycle()
-            val dark = isDarkTheme(settings.theme)
-            LaunchedEffect(dark) {
-                enableEdgeToEdge(
-                    SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark },
-                    SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark },
-                )
-            }
             val old by vm.oldLanguage.collectAsStateWithLifecycle()
             LaunchedEffect(old) { keepLanguage(old) }
-            BibliotekaTheme(settings) { BibliotekaApp(vm) }
+            BibliotekaTheme(settings) { BibliotekaApp(vm, ::bars) }
         }
+    }
+
+    private var bars: Boolean? = null
+
+    private fun bars(light: Boolean) {
+        if (bars == light) return
+        bars = light
+        val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { !light }
+        enableEdgeToEdge(style, style)
     }
 
     override fun onNewIntent(intent: Intent) {

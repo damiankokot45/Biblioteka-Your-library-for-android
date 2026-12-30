@@ -28,6 +28,8 @@ Since version 2.0.0 the Android app in [`android/`](android) is written in **Kot
 - **Three views** — *Reading* (the current book, page, finish estimate, last 7 days), *Shelves* (drag books with your finger), *Year* (goal, months, totals)
 - **Reading timer** that saves its time, a page ruler, drawn covers for books without a photo, undo everywhere, predictive back
 - **Four home screen widgets** — reading now, yearly goal, read, last 7 days
+- **2.1: the light background** — every screen lies on the wallpaper's own soft colour with lighter cards, in both themes
+- **2.1: works with the owner's day planner and habit app** — the current book with its page as a card, pages and reading minutes per day for goals (read-only, same signing key only)
 - **Data from 1.x moves by itself** on the first start; the old storage is left untouched. JSON backups from 1.x can be restored
 - **5 languages** — English, Polish, German, Spanish, French
 - **No `INTERNET` permission** and no runtime permissions; minSdk 26 (Android 8.0), targetSdk 36
@@ -64,7 +66,7 @@ Biblioteka is built around one principle: **your data is yours alone.**
 - Everything lives in `localStorage` (web) or in the app's private sandbox (Android)
 - **No** account · **No** server · **No** analytics · **No** crash reporter · **No** ads
 - The Android build requests **no runtime permissions**
-- It can tell the owner's other apps — only those signed with the same key — which books are on the *Reading* shelf (read-only provider, signature permission)
+- It can tell the owner's other apps — only those signed with the same key — which books are on the *Reading* shelf and how many pages and minutes were read on each day (read-only providers, checked by signature)
 - The app makes **zero network requests** — no `INTERNET` permission declared
 
 The full privacy policy is available in-app under *Settings → About*, translated into all 29 supported languages.

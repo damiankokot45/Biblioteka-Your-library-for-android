@@ -64,6 +64,7 @@ import com.biblioteka.app.ui.components.WholeWords
 import com.biblioteka.app.ui.components.colors
 import com.biblioteka.app.ui.components.morphsWith
 import com.biblioteka.app.ui.texts
+import com.biblioteka.app.ui.theme.OnCard
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -89,10 +90,10 @@ fun BookScreen(book: Book, spot: Spot, vm: AppViewModel, spots: Spots) {
                 if (book.pages > 0) Text(t.pages(book.pages), style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant, modifier = muted)
             }
         }
-        ChoiceRow(listOf(Shelf.TO_READ to stringResource(R.string.shelf_to_read), Shelf.READING to stringResource(R.string.shelf_reading), Shelf.READ to stringResource(R.string.status_read)), book.shelf, { vm.move(book.id, it) }, Modifier.padding(bottom = 12.dp))
+        ChoiceRow(listOf(Shelf.TO_READ to stringResource(R.string.shelf_to_read), Shelf.READING to stringResource(R.string.shelf_reading), Shelf.READ to stringResource(R.string.status_read)), book.shelf, { vm.move(book.id, it) }, Modifier.padding(bottom = 12.dp), onPage = true)
         when (book.shelf) {
             Shelf.READING -> SoftCard(padding = PaddingValues(18.dp)) {
-                PageLine(book, Modifier, scheme.onSurface, scheme.surfaceContainerHighest) { vm.sheet.value = Sheet.Pages(book.id) }
+                PageLine(book) { vm.sheet.value = Sheet.Pages(book.id) }
                 if (book.pages > 0) {
                     val finish = book.finishDate(today)
                     val left = book.pages - book.page
@@ -136,8 +137,8 @@ fun BookScreen(book: Book, spot: Spot, vm: AppViewModel, spots: Spots) {
 }
 
 @Composable
-private fun Fact(value: String, label: String, shape: RoundedCornerShape, modifier: Modifier) {
-    Column(modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 8.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+private fun Fact(value: String, label: String, shape: RoundedCornerShape, modifier: Modifier) = OnCard {
+    Column(modifier.clip(shape).background(MaterialTheme.colorScheme.surface).padding(horizontal = 8.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         OneLineText(value, MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp), align = TextAlign.Center)
         OneLineText(label, MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, align = TextAlign.Center)
     }
@@ -158,7 +159,7 @@ fun FinishedOn(date: LocalDate?, today: LocalDate, modifier: Modifier = Modifier
         val state = rememberDatePickerState((date ?: today).coerceIn(LocalDate.of(1950, 1, 1), today).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(), yearRange = 1950..today.year, selectableDates = object : SelectableDates {
             override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= max
         })
-        DatePickerDialog(
+        OnCard { DatePickerDialog(
             onDismissRequest = { open = false },
             confirmButton = {
                 TextButton({
@@ -167,6 +168,6 @@ fun FinishedOn(date: LocalDate?, today: LocalDate, modifier: Modifier = Modifier
                 }) { Text(stringResource(R.string.done)) }
             },
             dismissButton = { TextButton({ open = false }) { Text(stringResource(R.string.cancel)) } },
-        ) { DatePicker(state, showModeToggle = false) }
+        ) { DatePicker(state, showModeToggle = false) } }
     }
 }

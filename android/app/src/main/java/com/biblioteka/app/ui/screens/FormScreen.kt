@@ -54,11 +54,11 @@ import com.biblioteka.app.ui.components.SoftCard
 import com.biblioteka.app.ui.components.Tone
 import com.biblioteka.app.ui.components.colors
 import com.biblioteka.app.ui.components.rememberRuler
+import java.io.File
+import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
-import java.util.UUID
 
 /** Najwięcej stron na linijce (dłuższa książka z kopii poszerza zakres). */
 const val RULER_PAGES = 3000
@@ -111,11 +111,11 @@ fun FormScreen(old: Book?, shelf: Shelf, vm: AppViewModel, onClose: () -> Unit) 
                         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
                         camera = uri
                         runCatching { photo.launch(uri) }
-                    }, Modifier.fillMaxWidth(), icon = R.drawable.ms_photo_camera, colors = Tone.TONAL.colors(), height = 48.dp)
+                    }, Modifier.fillMaxWidth(), icon = R.drawable.ms_photo_camera, colors = Tone.CARD.colors(), height = 48.dp)
                 }
-                SoftButton(stringResource(R.string.from_gallery), { runCatching { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) } }, Modifier.fillMaxWidth(), icon = R.drawable.ms_image, colors = Tone.TONAL.colors(), height = 48.dp)
+                SoftButton(stringResource(R.string.from_gallery), { runCatching { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) } }, Modifier.fillMaxWidth(), icon = R.drawable.ms_image, colors = Tone.CARD.colors(), height = 48.dp)
                 if (cover != null) {
-                    SoftButton(stringResource(R.string.remove_photo), { cover = null }, Modifier.fillMaxWidth(), colors = Tone.SURFACE.colors(), height = 48.dp)
+                    SoftButton(stringResource(R.string.remove_photo), { cover = null }, Modifier.fillMaxWidth(), colors = Tone.CARD.colors(), height = 48.dp)
                 } else {
                     Text(stringResource(R.string.cover_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -130,7 +130,7 @@ fun FormScreen(old: Book?, shelf: Shelf, vm: AppViewModel, onClose: () -> Unit) 
             hints.forEach { Pick(it, false, { author = it; focus.clearFocus() }) }
         }
         SectionTitle(stringResource(R.string.shelf), Modifier.padding(top = 26.dp, bottom = 12.dp))
-        ChoiceRow(listOf(Shelf.TO_READ to stringResource(R.string.shelf_to_read), Shelf.READING to stringResource(R.string.shelf_reading), Shelf.READ to stringResource(R.string.status_read)), on, { on = it })
+        ChoiceRow(listOf(Shelf.TO_READ to stringResource(R.string.shelf_to_read), Shelf.READING to stringResource(R.string.shelf_reading), Shelf.READ to stringResource(R.string.status_read)), on, { on = it }, onPage = true)
         if (on == Shelf.READ) {
             val shown = finished?.toDate() ?: if (old?.shelf == Shelf.READ) null else today
             FinishedOn(shown, today, Modifier.padding(top = 6.dp)) { finished = it.toMillis() }
@@ -139,7 +139,7 @@ fun FormScreen(old: Book?, shelf: Shelf, vm: AppViewModel, onClose: () -> Unit) 
         if (pagesKnown) {
             SoftCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)) { PageRuler(ruler, stringResource(R.string.page_count)) }
         } else {
-            SoftButton(stringResource(R.string.give_pages), { pagesKnown = true }, Modifier.fillMaxWidth(), colors = Tone.TONAL.colors(), height = 48.dp)
+            SoftButton(stringResource(R.string.give_pages), { pagesKnown = true }, Modifier.fillMaxWidth(), colors = Tone.CARD.colors(), height = 48.dp)
         }
     }
 }

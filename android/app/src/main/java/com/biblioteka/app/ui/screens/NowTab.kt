@@ -1,10 +1,8 @@
 package com.biblioteka.app.ui.screens
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -24,7 +22,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,7 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
@@ -78,10 +74,11 @@ import com.biblioteka.app.ui.components.colors
 import com.biblioteka.app.ui.components.morphsWith
 import com.biblioteka.app.ui.components.rememberHaptics
 import com.biblioteka.app.ui.texts
+import com.biblioteka.app.ui.theme.LocalLook
 import com.biblioteka.app.ui.theme.numberStyle
-import kotlinx.coroutines.flow.drop
 import kotlin.math.absoluteValue
 import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.drop
 
 /** Miejsce na pływający pasek na dole. */
 @Composable
@@ -94,20 +91,19 @@ fun NowTab(vm: AppViewModel, spots: Spots, list: LazyListState, onTab: (Int) -> 
     val today by vm.today.collectAsStateWithLifecycle()
     val moving by vm.moving.collectAsStateWithLifecycle()
     val chosen by vm.chosen.collectAsStateWithLifecycle()
-    val scheme = MaterialTheme.colorScheme
     val reading = remember(books) { books.filter { it.shelf == Shelf.READING } }
     val queue = remember(books) { books.filter { it.shelf == Shelf.TO_READ } }
     val book = reading.find { it.id == chosen } ?: reading.firstOrNull()
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     LazyColumn(state = list, modifier = Modifier.fillMaxSize().testTag("now"), contentPadding = PaddingValues(bottom = dockSpace())) {
         item(key = "hero") {
-            Column(Modifier.fillMaxWidth().background(scheme.primaryContainer).padding(top = top + 58.dp, bottom = 16.dp)) {
+            Column(Modifier.fillMaxWidth().padding(top = top + 58.dp, bottom = 28.dp)) {
                 if (book == null) {
                     Column(Modifier.padding(horizontal = 24.dp, vertical = 14.dp)) {
-                        WholeWords(stringResource(R.string.nothing_now), MaterialTheme.typography.headlineMedium, color = scheme.onPrimaryContainer)
+                        WholeWords(stringResource(R.string.nothing_now), MaterialTheme.typography.headlineMedium)
                         Text(
                             stringResource(if (queue.isEmpty()) R.string.nothing_now_add else R.string.nothing_now_hint),
-                            style = MaterialTheme.typography.bodyLarge, color = scheme.onPrimaryContainer, modifier = Modifier.padding(top = 4.dp),
+                            style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 4.dp),
                         )
                     }
                 } else {
@@ -116,13 +112,10 @@ fun NowTab(vm: AppViewModel, spots: Spots, list: LazyListState, onTab: (Int) -> 
                 }
             }
         }
-        item(key = "sheet") {
-            // Zaokrąglona kartka wchodzi na kolorowe tło.
-            Box(Modifier.fillMaxWidth().background(scheme.primaryContainer)) {
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp)).background(scheme.surface).padding(start = 16.dp, end = 16.dp, top = 24.dp)) {
-                    if (moving == Moving.FAILED) MoveFailed(vm)
-                    Week(books, today, Modifier)
-                }
+        item(key = "week") {
+            Column(Modifier.padding(horizontal = 16.dp)) {
+                if (moving == Moving.FAILED) MoveFailed(vm)
+                Week(books, today, Modifier)
             }
         }
         item(key = "queue") {
@@ -136,7 +129,7 @@ fun NowTab(vm: AppViewModel, spots: Spots, list: LazyListState, onTab: (Int) -> 
                         shown.forEachIndexed { i, b -> BookRow(b, i == 0, i == shown.lastIndex, "queue", vm, spots, if (b.pages > 0) texts().pages(b.pages) else null) }
                     }
                     if (queue.size > 3) {
-                        SoftButton(stringResource(R.string.whole_queue, queue.size), { onTab(1) }, Modifier.fillMaxWidth().padding(top = 8.dp), colors = Tone.TONAL.colors(), height = 48.dp)
+                        SoftButton(stringResource(R.string.whole_queue, queue.size), { onTab(1) }, Modifier.fillMaxWidth().padding(top = 8.dp), colors = Tone.CARD.colors(), height = 48.dp)
                     }
                 }
             }
@@ -214,7 +207,6 @@ private fun Carousel(reading: List<Book>, book: Book, vm: AppViewModel, spots: S
 
 @Composable
 private fun Now(book: Book, vm: AppViewModel, spots: Spots) {
-    val scheme = MaterialTheme.colorScheme
     val today by vm.today.collectAsStateWithLifecycle()
     val t = texts()
     val alpha = remember { Animatable(1f) }
@@ -228,21 +220,21 @@ private fun Now(book: Book, vm: AppViewModel, spots: Spots) {
     }
     Column(Modifier.padding(horizontal = 24.dp)) {
         Column(Modifier.graphicsLayer { this.alpha = alpha.value }) {
-            WholeWords(book.title, MaterialTheme.typography.headlineMedium.copy(lineHeight = 33.sp), color = scheme.onPrimaryContainer)
-            if (book.author.isNotBlank()) Text(book.author, style = MaterialTheme.typography.bodyLarge, color = scheme.onPrimaryContainer, modifier = Modifier.padding(top = 4.dp))
+            WholeWords(book.title, MaterialTheme.typography.headlineMedium.copy(lineHeight = 33.sp))
+            if (book.author.isNotBlank()) Text(book.author, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 4.dp))
         }
-        PageLine(book, Modifier.padding(top = 12.dp), scheme.onPrimaryContainer, scheme.onPrimaryContainer.copy(alpha = 0.2f), onPages = { vm.sheet.value = Sheet.Pages(book.id) })
+        PageLine(book, Modifier.padding(top = 12.dp), onPage = true, onPages = { vm.sheet.value = Sheet.Pages(book.id) })
         val finish = remember(book, today) { book.finishDate(today) }
         val left = book.pages - book.page
         if (book.pages > 0) {
             Text(
                 if (finish != null) stringResource(R.string.finish_about, t.day(finish)) else pluralStringResource(R.plurals.pages_left, left, left),
-                style = MaterialTheme.typography.bodyLarge, color = scheme.onPrimaryContainer, modifier = Modifier.padding(top = 10.dp),
+                style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 10.dp),
             )
         }
         Row(Modifier.padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ReadButton(book, vm, spots, "read:now")
-            GrowButton(stringResource(R.string.change_page), { vm.sheet.value = Sheet.Page(book.id) }, icon = R.drawable.ms_bookmark, colors = Tone.SURFACE.colors(), weight = 1.08f)
+            GrowButton(stringResource(R.string.change_page), { vm.sheet.value = Sheet.Page(book.id) }, icon = R.drawable.ms_bookmark, colors = Tone.CARD.colors(), weight = 1.08f)
         }
     }
 }
@@ -268,25 +260,26 @@ fun androidx.compose.foundation.layout.RowScope.ReadButton(book: Book, vm: AppVi
 
 /** „214 z 680 stron 31%” i fala; bez liczby stron prosi o jej podanie. */
 @Composable
-fun PageLine(book: Book, modifier: Modifier, content: androidx.compose.ui.graphics.Color, track: androidx.compose.ui.graphics.Color, onPages: () -> Unit) {
+fun PageLine(book: Book, modifier: Modifier = Modifier, onPage: Boolean = false, onPages: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
     val body = MaterialTheme.typography.bodyLarge
     Column(modifier.fillMaxWidth()) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.weight(1f).alignByBaseline(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                RollingNumber(book.page.toString(), numberStyle(56.sp).copy(color = content), Modifier.alignByBaseline().testTag("page"))
+                RollingNumber(book.page.toString(), numberStyle(56.sp).copy(color = scheme.onSurface), Modifier.alignByBaseline().testTag("page"))
                 Text(
                     if (book.pages > 0) pluralStringResource(R.plurals.of_pages, book.pages, book.pages) else pluralStringResource(R.plurals.page_word, book.page),
-                    style = body, color = content, modifier = Modifier.weight(1f, fill = false).alignByBaseline(),
+                    style = body, modifier = Modifier.weight(1f, fill = false).alignByBaseline(),
                 )
             }
-            book.progress?.let { Text("${(it * 100).roundToInt()}%", style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp), color = content, modifier = Modifier.alignByBaseline()) }
+            book.progress?.let { Text("${(it * 100).roundToInt()}%", style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp), modifier = Modifier.alignByBaseline()) }
         }
         val progress = book.progress
         if (progress != null) {
             Spacer(Modifier.height(8.dp))
-            WaveProgress(progress, track = track)
+            WaveProgress(progress, track = if (onPage) scheme.onSurface.copy(alpha = 0.2f) else scheme.surfaceContainerHighest)
         } else {
-            SoftButton(stringResource(R.string.give_pages), onPages, Modifier.padding(top = 10.dp), colors = Tone.TONAL.colors(), height = 48.dp)
+            SoftButton(stringResource(R.string.give_pages), onPages, Modifier.padding(top = 10.dp), colors = (if (onPage) Tone.CARD else Tone.TONAL).colors(), height = 48.dp)
         }
     }
 }
@@ -321,7 +314,7 @@ private fun Week(books: List<Book>, today: java.time.LocalDate, modifier: Modifi
 @Composable
 fun BookRow(book: Book, first: Boolean, last: Boolean, where: String, vm: AppViewModel, spots: Spots, line: String?, modifier: Modifier = Modifier) {
     val key = "$where:${book.id}"
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val muted = LocalLook.current.card.onSurfaceVariant
     GroupRow(first, last, modifier, onClick = { spots.open(Kind.BOOK, book.id, key) }, contentPadding = PaddingValues(start = 12.dp, end = 14.dp, top = 12.dp, bottom = 12.dp)) {
         BookCover(book, Modifier.width(52.dp).morphsWith(key, 8.dp))
         Column(Modifier.weight(1f)) {

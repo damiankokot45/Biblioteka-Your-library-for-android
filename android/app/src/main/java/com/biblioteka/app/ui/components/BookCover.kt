@@ -44,13 +44,13 @@ import com.biblioteka.app.data.Book
 import com.biblioteka.app.data.Covers
 import com.biblioteka.app.ui.theme.AppFamily
 import com.biblioteka.app.ui.theme.Blob
+import com.biblioteka.app.ui.theme.BookColors
 import com.biblioteka.app.ui.theme.LocalLook
-import com.biblioteka.app.ui.theme.Look
 import com.biblioteka.app.ui.theme.addPolar
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlin.math.max
 import kotlin.math.min
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** Skąd brać zdjęcia okładek (null w podglądach). */
 val LocalCovers = staticCompositionLocalOf<Covers?> { null }
@@ -60,7 +60,7 @@ private fun seed(text: String): Long = text.fold(7L) { a, c -> (a * 31 + c.code)
 
 class CoverColors(val paper: Color, val ink: Color, val shape: Color)
 
-fun coverColors(title: String, author: String, look: Look): CoverColors {
+fun coverColors(title: String, author: String, look: BookColors): CoverColors {
     val c = look.scheme
     val n = (seed("d445x$title$author") % 5).toInt()
     val (paper, ink, shape) = when (n) {
@@ -143,7 +143,7 @@ fun BookCover(book: Book, modifier: Modifier = Modifier, elevation: Dp = 0.dp) {
         if (image != null) {
             Image(image.asImageBitmap(), null, frame.drawWithCache { onDrawWithContent { drawContent(); paintSpine(size) } }, contentScale = ContentScale.Crop)
         } else {
-            val look = LocalLook.current
+            val look = LocalLook.current.books
             val measurer = rememberTextMeasurer()
             val title = book.title.ifBlank { stringResource(R.string.title) }
             Box(
@@ -162,7 +162,7 @@ fun spineWidth(book: Book): Dp = (17 + (if (book.pages > 0) book.pages else 300)
 /** Przeczytana książka na półce: sam grzbiet z tytułem z dołu do góry. */
 @Composable
 fun BookSpine(book: Book, modifier: Modifier = Modifier) {
-    val look = LocalLook.current
+    val look = LocalLook.current.books
     val measurer = rememberTextMeasurer()
     val pages = if (book.pages > 0) book.pages else 300
     val tall = max(146 + min(36f, pages / 16f), book.title.length * 7.4f + 34).coerceAtMost(204f)

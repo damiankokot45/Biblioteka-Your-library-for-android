@@ -47,6 +47,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -78,8 +79,8 @@ import com.biblioteka.app.ui.components.LocalCovers
 import com.biblioteka.app.ui.components.OneLineText
 import com.biblioteka.app.ui.components.Paper
 import com.biblioteka.app.ui.components.SoftIconButton
-import com.biblioteka.app.ui.components.WholeWords
 import com.biblioteka.app.ui.components.Springs
+import com.biblioteka.app.ui.components.WholeWords
 import com.biblioteka.app.ui.components.cappedSp
 import com.biblioteka.app.ui.components.morphsWith
 import com.biblioteka.app.ui.components.rememberHaptics
@@ -91,11 +92,15 @@ import com.biblioteka.app.ui.screens.SettingsScreen
 import com.biblioteka.app.ui.screens.Sheets
 import com.biblioteka.app.ui.screens.ShelvesTab
 import com.biblioteka.app.ui.screens.YearTab
+import com.biblioteka.app.ui.theme.LocalLook
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
-fun BibliotekaApp(vm: AppViewModel) {
+fun BibliotekaApp(vm: AppViewModel, onBars: (light: Boolean) -> Unit = {}) {
+    // Ikony paska stanu idą za NARYSOWANYM tłem, nie za motywem.
+    val light = LocalLook.current.lightPage
+    SideEffect { onBars(light) }
     val spots = rememberSpots()
     val books by vm.books.collectAsStateWithLifecycle()
     val moving by vm.moving.collectAsStateWithLifecycle()
@@ -191,13 +196,12 @@ private fun TopBar(tab: Int, list: LazyListState, spots: Spots) {
     val slack = with(LocalDensity.current) { (if (tab == 0) 40 else 8).dp.toPx() }
     val scrolled = list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > slack
     val back by animateFloatAsState(if (scrolled) 1f else 0f, Springs.effects(), label = "bar")
-    val color by animateColorAsState(if (tab == 0 && !scrolled) scheme.onPrimaryContainer else scheme.onSurface, Springs.effects(), label = "title")
     Row(
         Modifier.fillMaxWidth().background(scheme.surface.copy(alpha = back)).statusBarsPadding().padding(start = 20.dp, end = 8.dp, top = 2.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(stringResource(listOf(R.string.app_name, R.string.tab_shelves, R.string.my_year)[tab]), style = MaterialTheme.typography.titleLarge, color = color, modifier = Modifier.weight(1f).semantics { heading() })
-        SoftIconButton(R.drawable.ms_settings, stringResource(R.string.settings), { spots.open(Kind.SETTINGS, from = "settings") }, Modifier.morphsWith("settings", 24.dp).testTag("settings"), tint = color)
+        Text(stringResource(listOf(R.string.app_name, R.string.tab_shelves, R.string.my_year)[tab]), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
+        SoftIconButton(R.drawable.ms_settings, stringResource(R.string.settings), { spots.open(Kind.SETTINGS, from = "settings") }, Modifier.morphsWith("settings", 24.dp).testTag("settings"))
     }
 }
 
@@ -206,19 +210,20 @@ private fun TopBar(tab: Int, list: LazyListState, spots: Spots) {
 @Composable
 private fun Dock(tab: Int, onTab: (Int) -> Unit, spots: Spots, modifier: Modifier) {
     val scheme = MaterialTheme.colorScheme
+    val card = LocalLook.current.card
     val haptics = rememberHaptics()
     // Przy pisaniu w wyszukiwarce klawiatura potrzebuje tego miejsca.
     if (androidx.compose.foundation.layout.WindowInsets.isImeVisible) return
     Box(modifier.fillMaxWidth()) {
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to scheme.surface.copy(alpha = 0f), 0.6f to scheme.surface)))
         Row(Modifier.navigationBarsPadding().padding(start = 14.dp, end = 14.dp, top = 28.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            BoxWithConstraints(Modifier.weight(1f).height(68.dp).shadow(4.dp, RoundedCornerShape(34.dp)).background(scheme.surfaceContainerHighest, RoundedCornerShape(34.dp)).padding(6.dp)) {
+            BoxWithConstraints(Modifier.weight(1f).height(68.dp).shadow(4.dp, RoundedCornerShape(34.dp)).background(card.surface, RoundedCornerShape(34.dp)).padding(6.dp)) {
                 val one = maxWidth / 3
                 val x by animateDpAsState(one * tab, Springs.fast(), label = "dock")
                 Box(Modifier.offset(x).width(one).fillMaxHeight().background(scheme.primary, RoundedCornerShape(28.dp)))
                 Row(Modifier.fillMaxSize().selectableGroup()) {
                     listOf(R.drawable.ms_auto_stories_fill to R.string.shelf_reading, R.drawable.ms_shelves_fill to R.string.tab_shelves, R.drawable.ms_calendar_month_fill to R.string.tab_year).forEachIndexed { i, (icon, label) ->
-                        val color by animateColorAsState(if (i == tab) scheme.onPrimary else scheme.onSurfaceVariant, Springs.effects(), label = "tab")
+                        val color by animateColorAsState(if (i == tab) scheme.onPrimary else card.onSurfaceVariant, Springs.effects(), label = "tab")
                         Column(
                             Modifier.width(one).fillMaxHeight().clip(RoundedCornerShape(28.dp)).selectable(selected = i == tab, role = Role.Tab) { if (i != tab) haptics.tick(); onTab(i) }.testTag("tab$i").padding(horizontal = 4.dp),
                             Arrangement.spacedBy(2.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
@@ -235,7 +240,7 @@ private fun Dock(tab: Int, onTab: (Int) -> Unit, spots: Spots, modifier: Modifie
             val add = stringResource(R.string.add_book)
             Surface(
                 onClick = { spots.open(Kind.FORM, from = "add") }, interactionSource = source,
-                shape = RoundedCornerShape(corner.coerceAtLeast(0.dp)), color = scheme.tertiaryContainer, contentColor = scheme.onTertiaryContainer, shadowElevation = 4.dp,
+                shape = RoundedCornerShape(corner.coerceAtLeast(0.dp)), color = scheme.primary, contentColor = scheme.onPrimary, shadowElevation = 4.dp,
                 modifier = Modifier.morphsWith("add", 22.dp).size(68.dp).testTag("add").semantics { contentDescription = add },
             ) { Box(contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.ms_add), null, Modifier.size(30.dp)) } }
         }

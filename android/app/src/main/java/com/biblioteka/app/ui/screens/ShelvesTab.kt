@@ -45,10 +45,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
@@ -88,6 +86,7 @@ import com.biblioteka.app.ui.components.rememberHaptics
 import com.biblioteka.app.ui.components.spineWidth
 import com.biblioteka.app.ui.label
 import com.biblioteka.app.ui.texts
+import com.biblioteka.app.ui.theme.OnCard
 
 /** Książka trzymana palcem i miejsca, nad którymi może się znaleźć (wszystko we współrzędnych ekranu). */
 @Stable
@@ -192,7 +191,8 @@ fun ShelvesTab(vm: AppViewModel, spots: Spots, list: LazyListState) {
             )
         },
     ) {
-        val room = maxWidth - 32.dp - 20.dp
+        // Strona 2 × 16, karta półki 2 × 12, deska 2 × 8.
+        val room = maxWidth - 32.dp - 24.dp - 16.dp
         LazyColumn(state = list, modifier = Modifier.fillMaxSize().testTag("shelves"), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = top + 62.dp, bottom = dockSpace())) {
             item(key = "search") {
                 Column {
@@ -201,7 +201,7 @@ fun ShelvesTab(vm: AppViewModel, spots: Spots, list: LazyListState) {
                         action = androidx.compose.ui.text.input.ImeAction.Search,
                         trailing = if (query.isEmpty()) null else ({ SoftIconButton(R.drawable.ms_close, stringResource(R.string.clear), { query = "" }) }),
                     )
-                    ChoiceRow(listOf(false to stringResource(R.string.view_shelves), true to stringResource(R.string.view_list)), asList, { asList = it }, Modifier.padding(top = 10.dp))
+                    ChoiceRow(listOf(false to stringResource(R.string.view_shelves), true to stringResource(R.string.view_list)), asList, { asList = it }, Modifier.padding(top = 10.dp), onPage = true)
                 }
             }
             if (plain) {
@@ -256,7 +256,7 @@ private fun LazyListScope.shelf(shelf: Shelf, count: Int, groups: List<Pair<Stri
     val rows = if (count == 0) emptyList() else groups.flatMap { (title, rows) -> rows.mapIndexed { i, r -> title.takeIf { i == 0 } to r } }
     item(key = "head:$shelf") {
         ShelfPart(shelf, "head", drag, first = true, last = false, Modifier.padding(top = 12.dp)) {
-            SectionTitle(stringResource(shelf.label), Modifier.padding(start = 2.dp, top = 8.dp, bottom = 12.dp), count)
+            SectionTitle(stringResource(shelf.label), Modifier.padding(top = 16.dp, bottom = 12.dp), count)
         }
     }
     if (rows.isEmpty()) {
@@ -273,15 +273,16 @@ private fun LazyListScope.shelf(shelf: Shelf, count: Int, groups: List<Pair<Stri
 }
 
 @Composable
-private fun ShelfPart(shelf: Shelf, name: String, drag: ShelfDrag, first: Boolean, last: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+private fun ShelfPart(shelf: Shelf, name: String, drag: ShelfDrag, first: Boolean, last: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) = OnCard {
     val scheme = MaterialTheme.colorScheme
     val target = drag.over == shelf && drag.book != null && drag.book?.shelf != shelf
-    val fill by animateColorAsState(if (target) scheme.primaryContainer else scheme.primaryContainer.copy(alpha = 0f), Springs.effects(), label = "over")
+    val fill by animateColorAsState(if (target) scheme.surfaceContainerHighest else scheme.surface, Springs.effects(), label = "over")
     val key = "$shelf:$name"
     DisposableEffect(key) { onDispose { drag.rows.remove(key) } }
     Column(
         modifier.fillMaxWidth().onGloballyPositioned { drag.rows[key] = shelf to it.boundsInRoot() }
             .background(fill, RoundedCornerShape(if (first) 28.dp else 0.dp, if (first) 28.dp else 0.dp, if (last) 28.dp else 0.dp, if (last) 28.dp else 0.dp))
+            .padding(start = 12.dp, end = 12.dp, bottom = if (last) 8.dp else 0.dp)
             .testTag(if (first) "shelf:$shelf" else ""),
     ) { content() }
 }
@@ -289,8 +290,8 @@ private fun ShelfPart(shelf: Shelf, name: String, drag: ShelfDrag, first: Boolea
 @Composable
 private fun Board(modifier: Modifier = Modifier, space: Dp, content: @Composable () -> Unit) {
     Column(modifier.fillMaxWidth().padding(bottom = 10.dp)) {
-        Row(Modifier.padding(horizontal = 10.dp), horizontalArrangement = Arrangement.spacedBy(space), verticalAlignment = androidx.compose.ui.Alignment.Bottom) { content() }
-        Box(Modifier.fillMaxWidth().height(10.dp).background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(5.dp)))
+        Row(Modifier.padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(space), verticalAlignment = androidx.compose.ui.Alignment.Bottom) { content() }
+        Box(Modifier.fillMaxWidth().height(10.dp).background(MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(5.dp)))
     }
 }
 

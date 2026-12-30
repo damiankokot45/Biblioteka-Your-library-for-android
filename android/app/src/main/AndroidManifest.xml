@@ -41,9 +41,9 @@
             android:exported="true"
             android:readPermission="com.biblioteka.app.permission.READ_SUMMARY" />
 
-        <!-- „Szyna dnia”: czytana książka jako karta. Tylko odczyt; czytającego sprawdza kod (znana aplikacja + ten sam klucz). -->
+        <!-- „Szyna dnia”: czytana książka jako karta, strony i minuty dla celów. Tylko odczyt; czytającego sprawdza kod (znana aplikacja + ten sam klucz). -->
         <provider
-            android:name=".DayFeed"
+            android:name=".feed.BookFeed"
             android:authorities="${applicationId}.dayfeed"
             android:exported="true" />
 

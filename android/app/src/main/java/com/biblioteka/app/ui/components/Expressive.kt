@@ -62,8 +62,8 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -82,6 +82,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.biblioteka.app.ui.theme.Blob
 import com.biblioteka.app.ui.theme.BlobShape
+import com.biblioteka.app.ui.theme.LocalLook
+import com.biblioteka.app.ui.theme.OnCard
 import kotlin.math.floor
 import kotlin.math.min
 
@@ -297,9 +299,10 @@ fun SoftIconButton(icon: Int, description: String, onClick: () -> Unit, modifier
 
 /** Połączone przyciski z jednym wyborem; wybrany robi się okrągły i pełny. */
 @Composable
-fun <T> ChoiceRow(options: List<Pair<T, String>>, selected: T?, onSelect: (T) -> Unit, modifier: Modifier = Modifier) {
+fun <T> ChoiceRow(options: List<Pair<T, String>>, selected: T?, onSelect: (T) -> Unit, modifier: Modifier = Modifier, onPage: Boolean = false) {
     val haptics = rememberHaptics()
-    val scheme = MaterialTheme.colorScheme
+    // Na tle każdy przycisk jest małą kartą, na karcie leży o ton dalej.
+    val scheme = if (onPage) LocalLook.current.card else MaterialTheme.colorScheme
     Row(modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         options.forEachIndexed { i, (value, label) ->
             val on = value == selected
@@ -309,7 +312,7 @@ fun <T> ChoiceRow(options: List<Pair<T, String>>, selected: T?, onSelect: (T) ->
             val left by animateDpAsState(if (on || i == 0) 24.dp else 8.dp, spec, label = "left")
             val right by animateDpAsState(if (on || i == options.lastIndex) 24.dp else 8.dp, spec, label = "right")
             val grow by animateFloatAsState(if (pressed) 1.2f else 1f, Springs.fast(), label = "grow")
-            val fill by animateColorAsState(if (on) scheme.primary else scheme.surfaceContainerHighest, Springs.effects(), label = "fill")
+            val fill by animateColorAsState(if (on) scheme.primary else if (onPage) scheme.surface else scheme.surfaceContainerHighest, Springs.effects(), label = "fill")
             val l = left.coerceAtLeast(0.dp)
             val r = right.coerceAtLeast(0.dp)
             Box(
@@ -346,8 +349,7 @@ fun GroupRow(
     last: Boolean,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
-    color: Color = MaterialTheme.colorScheme.surfaceContainer,
-    contentColor: Color = MaterialTheme.colorScheme.onSurface,
+    raised: Boolean = false,
     contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
     content: @Composable RowScope.() -> Unit,
 ) {
@@ -356,7 +358,9 @@ fun GroupRow(
     val spec = Springs.fast<Dp>()
     val top by animateDpAsState(if (pressed) 32.dp else if (first) 26.dp else 6.dp, spec, label = "top")
     val bottom by animateDpAsState(if (pressed) 32.dp else if (last) 26.dp else 6.dp, spec, label = "bottom")
-    val fill by animateColorAsState(color, Springs.effects(), label = "row")
+    // Wiersz na tle jest kartą, a w arkuszu ([raised]) leży na karcie, więc musi być o ton dalej.
+    val scheme = LocalLook.current.card
+    val fill by animateColorAsState(if (raised) scheme.surfaceContainerHigh else scheme.surface, Springs.effects(), label = "row")
     val t = top.coerceAtLeast(0.dp)
     val b = bottom.coerceAtLeast(0.dp)
     val shape = RoundedCornerShape(t, t, b, b)
@@ -368,9 +372,11 @@ fun GroupRow(
             content = content,
         )
     }
-    if (onClick != null) {
-        Surface(onClick = onClick, shape = shape, color = fill, contentColor = contentColor, interactionSource = source, modifier = modifier.fillMaxWidth(), content = inner)
-    } else {
-        Surface(shape = shape, color = fill, contentColor = contentColor, modifier = modifier.fillMaxWidth(), content = inner)
+    OnCard {
+        if (onClick != null) {
+            Surface(onClick = onClick, shape = shape, color = fill, contentColor = scheme.onSurface, interactionSource = source, modifier = modifier.fillMaxWidth(), content = inner)
+        } else {
+            Surface(shape = shape, color = fill, contentColor = scheme.onSurface, modifier = modifier.fillMaxWidth(), content = inner)
+        }
     }
 }

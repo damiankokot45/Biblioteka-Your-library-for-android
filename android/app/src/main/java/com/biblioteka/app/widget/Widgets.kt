@@ -45,7 +45,7 @@ import com.biblioteka.app.domain.year
 import com.biblioteka.app.ui.Texts
 import com.biblioteka.app.ui.components.coverArt
 import com.biblioteka.app.ui.components.coverColors
-import com.biblioteka.app.ui.theme.Look
+import com.biblioteka.app.ui.theme.BookColors
 import com.biblioteka.app.ui.theme.schemeFor
 import java.time.LocalDate
 import kotlin.math.max
@@ -230,7 +230,7 @@ class Painter(base: Context, private val settings: AppSettings) {
                     val dy = (size.height - photo.height * k) / 2
                     drawIntoCanvas { it.nativeCanvas.drawBitmap(photo, null, RectF(dx, dy, dx + photo.width * k, dy + photo.height * k), Paint(Paint.FILTER_BITMAP_FLAG)) }
                 } else {
-                    val art = coverArt(book.title, book.author, size, coverColors(book.title, book.author, Look(scheme, dark, settings.mono)), measure, TextMeasurer(createFontFamilyResolver(context), measure, LayoutDirection.Ltr))
+                    val art = coverArt(book.title, book.author, size, coverColors(book.title, book.author, BookColors(scheme, dark, settings.mono)), measure, TextMeasurer(createFontFamilyResolver(context), measure, LayoutDirection.Ltr))
                     with(art) { paint() }
                 }
             }

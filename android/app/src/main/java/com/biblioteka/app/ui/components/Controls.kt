@@ -51,8 +51,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -68,16 +68,19 @@ import androidx.compose.ui.unit.sp
 import com.biblioteka.app.R
 import com.biblioteka.app.ui.theme.Blob
 import com.biblioteka.app.ui.theme.BlobShape
+import com.biblioteka.app.ui.theme.LocalLook
+import com.biblioteka.app.ui.theme.OnCard
 import com.biblioteka.app.ui.theme.numberStyle
 
-enum class Tone { PRIMARY, TONAL, SURFACE }
+/** Na karcie spokojny przycisk to [TONAL], na tle [CARD] (mała karta). */
+enum class Tone { PRIMARY, TONAL, CARD }
 
 @Composable
 fun Tone.colors(): Pair<Color, Color> = with(MaterialTheme.colorScheme) {
     when (this@colors) {
         Tone.PRIMARY -> primary to onPrimary
         Tone.TONAL -> secondaryContainer to onSecondaryContainer
-        Tone.SURFACE -> surface to onSurface
+        Tone.CARD -> LocalLook.current.card.let { it.surface to it.onSurface }
     }
 }
 
@@ -153,8 +156,8 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier, count: Int? = null
 }
 
 @Composable
-fun SoftCard(modifier: Modifier = Modifier, padding: PaddingValues = PaddingValues(16.dp), content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(padding), content = content)
+fun SoftCard(modifier: Modifier = Modifier, padding: PaddingValues = PaddingValues(16.dp), content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) = OnCard {
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(MaterialTheme.colorScheme.surface).padding(padding), content = content)
 }
 
 /** Pusta półka, pusty miesiąc, brak wyników. */
@@ -165,23 +168,23 @@ fun EmptyNote(text: String, modifier: Modifier = Modifier) {
 
 /** Duża karta z liczbą przeczytanych książek; z celem także fala postępu. */
 @Composable
-fun GoalCard(count: Int, year: Int, goal: Int?, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
+fun GoalCard(count: Int, year: Int, goal: Int?, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) = OnCard {
     val scheme = MaterialTheme.colorScheme
     Box(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(36.dp)).background(scheme.primaryContainer).then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+        modifier.fillMaxWidth().clip(RoundedCornerShape(36.dp)).background(scheme.surface).then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
     ) {
         Box(Modifier.matchParentSize().clipToBounds()) {
             Box(Modifier.align(Alignment.TopEnd).offset(46.dp, (-40).dp).size(210.dp).background(scheme.primary.copy(alpha = 0.16f), BlobShape(Blob.COOKIE)))
         }
         Column(Modifier.fillMaxWidth().padding(22.dp)) {
-            RollingNumber(count.toString(), numberStyle(104.sp).copy(color = scheme.onPrimaryContainer))
+            RollingNumber(count.toString(), numberStyle(104.sp).copy(color = scheme.onSurface))
             Text(
                 if (goal != null) pluralStringResource(R.plurals.of_goal, goal, goal, year) else pluralStringResource(R.plurals.books_in_year, count, year),
-                style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp), color = scheme.onPrimaryContainer,
+                style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp), color = scheme.onSurface,
             )
             if (goal != null) {
                 Spacer(Modifier.height(16.dp))
-                WaveProgress(count.toFloat() / goal, track = scheme.onPrimaryContainer.copy(alpha = 0.2f))
+                WaveProgress(count.toFloat() / goal, track = scheme.onSurface.copy(alpha = 0.2f))
             }
         }
     }
@@ -221,7 +224,7 @@ fun Stars(rating: Int, onRate: (Int) -> Unit, modifier: Modifier = Modifier) {
 
 private fun Modifier.widthInStar() = this.width(56.dp)
 
-/** Pole tekstowe w kształcie pigułki (jedna linia) albo karty ([lines] > 1). */
+/** Pole tekstowe na tle: mała karta w kształcie pigułki (jedna linia) albo zwykła ([lines] > 1). */
 @Composable
 fun PillField(
     value: String,
@@ -234,7 +237,7 @@ fun PillField(
     action: ImeAction = if (lines > 1) ImeAction.Default else ImeAction.Done,
     onAction: (() -> Unit)? = null,
     trailing: @Composable (() -> Unit)? = null,
-) {
+) = OnCard {
     val scheme = MaterialTheme.colorScheme
     val style = MaterialTheme.typography.bodyLarge.copy(color = scheme.onSurface)
     BasicTextField(
@@ -249,7 +252,7 @@ fun PillField(
         modifier = modifier.fillMaxWidth().semantics { contentDescription = hint },
         decorationBox = { inner ->
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(if (lines == 1) 28.dp else 24.dp)).background(scheme.surfaceContainerHigh).heightIn(min = 56.dp).padding(start = 18.dp, end = if (trailing != null) 6.dp else 18.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(if (lines == 1) 28.dp else 24.dp)).background(scheme.surface).heightIn(min = 56.dp).padding(start = 18.dp, end = if (trailing != null) 6.dp else 18.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = if (lines == 1) Alignment.CenterVertically else Alignment.Top,
             ) {
@@ -267,13 +270,13 @@ fun PillField(
 /** Mały wybór w rzędzie (kolejność na liście, podpowiedzi autorów). */
 @Composable
 fun Pick(text: String, on: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val scheme = MaterialTheme.colorScheme
+    val scheme = LocalLook.current.card
     val corner by animateDpAsState(if (on) 22.dp else 12.dp, Springs.fast(), label = "corner")
     Box(
-        modifier.clip(RoundedCornerShape(corner.coerceAtLeast(0.dp))).background(if (on) scheme.secondaryContainer else scheme.surfaceContainerHigh)
+        modifier.clip(RoundedCornerShape(corner.coerceAtLeast(0.dp))).background(if (on) scheme.primary else scheme.surface)
             .selectable(selected = on, role = Role.RadioButton, onClick = onClick).heightIn(min = 44.dp).padding(horizontal = 14.dp, vertical = 4.dp),
         contentAlignment = Alignment.Center,
-    ) { Text(text, style = MaterialTheme.typography.labelLarge, color = if (on) scheme.onSecondaryContainer else scheme.onSurface) }
+    ) { Text(text, style = MaterialTheme.typography.labelLarge, color = if (on) scheme.onPrimary else scheme.onSurface) }
 }
 
 /** Siedem słupków z minutami; dotknięty dzień robi się okrągły i pełny. */

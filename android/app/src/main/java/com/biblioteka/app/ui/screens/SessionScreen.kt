@@ -1,6 +1,5 @@
 package com.biblioteka.app.ui.screens
 
-import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.withInfiniteAnimationFrameMillis
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -29,15 +27,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
-import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.biblioteka.app.R
 import com.biblioteka.app.data.Book
@@ -48,9 +43,10 @@ import com.biblioteka.app.ui.components.GrowButton
 import com.biblioteka.app.ui.components.Paper
 import com.biblioteka.app.ui.components.RollingNumber
 import com.biblioteka.app.ui.components.SoftIconButton
+import com.biblioteka.app.ui.components.Tone
 import com.biblioteka.app.ui.components.WholeWords
+import com.biblioteka.app.ui.components.colors
 import com.biblioteka.app.ui.components.rememberHaptics
-import com.biblioteka.app.ui.texts
 import com.biblioteka.app.ui.theme.Blob
 import com.biblioteka.app.ui.theme.LocalLook
 import com.biblioteka.app.ui.theme.addPolar
@@ -60,7 +56,8 @@ import kotlin.math.PI
 /** Trwa czytanie: jeden zegar i dwa przyciski. Wyjście gestem „wstecz” nie przerywa zegara, krzyżyk kończy bez zapisu. */
 @Composable
 fun SessionScreen(book: Book, vm: AppViewModel, spots: Spots, onStop: () -> Unit) {
-    val look = LocalLook.current
+    val card = LocalLook.current.card
+    val scheme = MaterialTheme.colorScheme
     val running by vm.running.collectAsStateWithLifecycle()
     val haptics = rememberHaptics()
     val paused = running?.paused == true
@@ -71,20 +68,18 @@ fun SessionScreen(book: Book, vm: AppViewModel, spots: Spots, onStop: () -> Unit
             kotlinx.coroutines.delay(500)
         }
     }
-    LightBars(look.dark)
-    val soft = look.onNight.copy(alpha = 0.18f).compositeOver(look.night)
-    Paper(look.night, look.onNight) {
+    Paper(scheme.surface, scheme.onSurface) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().testTag("session"), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 4.dp)) {
                 SoftIconButton(R.drawable.ms_close, stringResource(R.string.close_unsaved), { spots.home(); vm.discard() })
             }
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 val size = min(330.dp, min(maxHeight * 0.94f, maxWidth * 0.86f))
-                Living(!paused, look.onNight.copy(alpha = 0.14f).compositeOver(look.night), Modifier.size(size))
+                Living(!paused, card.surface, Modifier.size(size))
                 BookCover(book, Modifier.width(size * 0.4f))
             }
             WholeWords(book.title, MaterialTheme.typography.titleLarge.copy(textAlign = TextAlign.Center), Modifier.padding(horizontal = 24.dp))
-            Text(stringResource(R.string.from_page, book.page), style = MaterialTheme.typography.bodyLarge, color = look.onNight.copy(alpha = 0.85f), modifier = Modifier.padding(top = 4.dp))
+            Text(stringResource(R.string.from_page, book.page), style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
             Row(Modifier.padding(top = 4.dp, start = 16.dp, end = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 val hours = minutes / 60
                 if (hours > 0) {
@@ -94,10 +89,10 @@ fun SessionScreen(book: Book, vm: AppViewModel, spots: Spots, onStop: () -> Unit
                 RollingNumber((minutes % 60).toString(), numberStyle(if (hours > 0) 84.sp else 104.sp), Modifier.alignByBaseline().testTag("minutes"))
                 Text(stringResource(R.string.min), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.alignByBaseline())
             }
-            Text(stringResource(if (paused) R.string.paused else R.string.you_read), style = MaterialTheme.typography.bodyLarge, color = look.onNight.copy(alpha = 0.85f))
+            Text(stringResource(if (paused) R.string.paused else R.string.you_read), style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant)
             Row(Modifier.padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                GrowButton(stringResource(if (paused) R.string.resume else R.string.pause), { haptics.confirm(); if (paused) vm.resume() else vm.pause() }, icon = if (paused) R.drawable.ms_play_arrow_fill else R.drawable.ms_pause_fill, colors = soft to look.onNight, height = 72.dp)
-                GrowButton(stringResource(R.string.finish), { haptics.confirm(); onStop() }, Modifier.testTag("stop"), icon = R.drawable.ms_stop_fill, colors = look.onNight to look.night, height = 72.dp)
+                GrowButton(stringResource(if (paused) R.string.resume else R.string.pause), { haptics.confirm(); if (paused) vm.resume() else vm.pause() }, icon = if (paused) R.drawable.ms_play_arrow_fill else R.drawable.ms_pause_fill, colors = Tone.CARD.colors(), height = 72.dp)
+                GrowButton(stringResource(R.string.finish), { haptics.confirm(); onStop() }, Modifier.testTag("stop"), icon = R.drawable.ms_stop_fill, height = 72.dp)
             }
         }
     }
@@ -124,20 +119,4 @@ private fun Living(moving: Boolean, color: androidx.compose.ui.graphics.Color, m
             drawPath(Path().apply { addPolar(Offset(size.width / 2, size.height / 2), size.minDimension / 2, turn * PI.toFloat() / 2) { a.radius(it) * (1 - k) + b.radius(it) * k } }, color)
         },
     )
-}
-
-/** Ekran czytania jest ciemny także w jasnym motywie: ikony na pasku stanu muszą być wtedy jasne. */
-@Composable
-private fun LightBars(dark: Boolean) {
-    val view = LocalView.current
-    val window = LocalActivity.current?.window ?: return
-    DisposableEffect(dark) {
-        val bars = WindowCompat.getInsetsController(window, view)
-        bars.isAppearanceLightStatusBars = false
-        bars.isAppearanceLightNavigationBars = false
-        onDispose {
-            bars.isAppearanceLightStatusBars = !dark
-            bars.isAppearanceLightNavigationBars = !dark
-        }
-    }
 }

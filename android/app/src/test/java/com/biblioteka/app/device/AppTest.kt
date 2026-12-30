@@ -50,7 +50,7 @@ class AppTest {
     @Test fun onlyKnownPartsAreOpenToOtherApps() {
         val open = (info.activities.orEmpty().toList() + info.providers.orEmpty() + info.receivers.orEmpty() + info.services.orEmpty()).filter { it.exported }.map { it.name.substringAfterLast('.') }.toSet()
         // PreviewActivity i ComponentActivity dokłada wyłącznie wersja do testów; ProfileInstallReceiver chroni uprawnienie systemowe.
-        assertEquals(emptySet<String>(), open - setOf("MainActivity", "GlanceProvider", "DayFeed", "NowWidget", "GoalWidget", "ReadWidget", "WeekWidget", "ProfileInstallReceiver", "ComponentActivity", "PreviewActivity"))
+        assertEquals(emptySet<String>(), open - setOf("MainActivity", "GlanceProvider", "BookFeed", "NowWidget", "GoalWidget", "ReadWidget", "WeekWidget", "ProfileInstallReceiver", "ComponentActivity", "PreviewActivity"))
     }
 
     @Test fun theReadWidgetStartsTheTimerOfTheCurrentBook() {

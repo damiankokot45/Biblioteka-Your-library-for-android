@@ -109,7 +109,7 @@ class Library(private val context: Context) {
         }
     }
 
-    /** „Teraz czytam” dla launchera, Wyspy i Minimalizmu: ten sam zapis co w wersji 1.x ([com.biblioteka.app.GlanceProvider], [com.biblioteka.app.DayFeed]). */
+    /** „Teraz czytam” dla launchera, Wyspy i Minimalizmu: ten sam zapis co w wersji 1.x ([com.biblioteka.app.GlanceProvider]); czytających „Szynę dnia” tylko budzi. */
     private fun publish(books: List<Book>) {
         val list = JSONArray()
         books.filter { it.shelf == Shelf.READING }.forEach {

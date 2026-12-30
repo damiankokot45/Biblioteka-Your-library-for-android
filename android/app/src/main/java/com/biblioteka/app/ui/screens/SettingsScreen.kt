@@ -50,6 +50,8 @@ import com.biblioteka.app.ui.components.OneLineText
 import com.biblioteka.app.ui.components.RowGroup
 import com.biblioteka.app.ui.components.ScreenFrame
 import com.biblioteka.app.ui.components.SoftIconButton
+import com.biblioteka.app.ui.theme.LocalLook
+import com.biblioteka.app.ui.theme.OnCard
 import com.biblioteka.app.ui.theme.numberStyle
 
 private enum class Part { LANGUAGE, BACKUP, ABOUT, CLEAR }
@@ -59,7 +61,7 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
     val settings by vm.settings.collectAsStateWithLifecycle()
     val today by vm.today.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val scheme = MaterialTheme.colorScheme
+    val scheme = LocalLook.current.card
     var part by rememberSaveable { mutableStateOf<Part?>(null) }
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { it?.let(vm::export) }
     val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let(vm::import) }
@@ -106,7 +108,7 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
             val all = listOf("" to stringResource(R.string.like_phone)) + AppLanguage.supported.sortedBy { it.second }
             RowGroup(Modifier.padding(top = 14.dp)) {
                 all.forEachIndexed { i, (tag, name) ->
-                    GroupRow(i == 0, i == all.lastIndex, onClick = { part = null; (context as? Activity)?.let { AppLanguage.set(it, tag) } }, color = scheme.surfaceContainerHigh) {
+                    GroupRow(i == 0, i == all.lastIndex, onClick = { part = null; (context as? Activity)?.let { AppLanguage.set(it, tag) } }, raised = true) {
                         Text(name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                         if (tag == now) Icon(painterResource(R.drawable.ms_check), null, tint = scheme.primary)
                     }
@@ -117,8 +119,8 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
             SheetTitle(stringResource(R.string.backup))
             Text(stringResource(R.string.backup_about), style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp, bottom = 14.dp))
             RowGroup {
-                Link(R.drawable.ms_upload, stringResource(R.string.export), stringResource(R.string.export_hint), true, false, scheme.surfaceContainerHigh) { part = null; runCatching { export.launch("biblioteka_$today.json") } }
-                Link(R.drawable.ms_download, stringResource(R.string.import_), stringResource(R.string.import_hint), false, true, scheme.surfaceContainerHigh) { part = null; runCatching { import.launch(arrayOf("application/json", "text/*", "application/octet-stream")) } }
+                Link(R.drawable.ms_upload, stringResource(R.string.export), stringResource(R.string.export_hint), true, false, raised = true) { part = null; runCatching { export.launch("biblioteka_$today.json") } }
+                Link(R.drawable.ms_download, stringResource(R.string.import_), stringResource(R.string.import_hint), false, true, raised = true) { part = null; runCatching { import.launch(arrayOf("application/json", "text/*", "application/octet-stream")) } }
             }
         }
         Part.ABOUT -> BottomSheet({ part = null }) {
@@ -127,20 +129,20 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
             val mit = androidx.compose.runtime.remember { context.resources.openRawResource(R.raw.license).bufferedReader().use { it.readText() } }
             var license by rememberSaveable { mutableStateOf(false) }
             RowGroup {
-                Link(R.drawable.ms_description, stringResource(R.string.license), stringResource(R.string.license_hint), true, false, scheme.surfaceContainerHigh) { license = !license }
-                Link(R.drawable.ms_bug_report, stringResource(R.string.report), "biblioteka@damiankokot.eu", false, true, scheme.surfaceContainerHigh) {
+                Link(R.drawable.ms_description, stringResource(R.string.license), stringResource(R.string.license_hint), true, false, raised = true) { license = !license }
+                Link(R.drawable.ms_bug_report, stringResource(R.string.report), "biblioteka@damiankokot.eu", false, true, raised = true) {
                     runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:biblioteka@damiankokot.eu"))) }
                 }
             }
             if (license) Text(stringResource(R.string.license_text) + "\n\n" + mit, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant, modifier = Modifier.padding(6.dp).padding(top = 10.dp))
         }
-        Part.CLEAR -> AlertDialog(
+        Part.CLEAR -> OnCard { AlertDialog(
             onDismissRequest = { part = null },
             title = { Text(stringResource(R.string.clear_all_question)) },
             text = { Text(stringResource(R.string.clear_all_text), style = MaterialTheme.typography.bodyLarge) },
             confirmButton = { TextButton({ part = null; vm.clearAll() }) { Text(stringResource(R.string.clear_all_yes)) } },
             dismissButton = { TextButton({ part = null }) { Text(stringResource(R.string.cancel)) } },
-        )
+        ) }
         null -> Unit
     }
 }
@@ -160,7 +162,7 @@ private fun Two(title: String, under: String, modifier: Modifier) = Column(modif
 }
 
 @Composable
-private fun Link(icon: Int, title: String, under: String, first: Boolean, last: Boolean, color: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.surfaceContainer, onClick: () -> Unit) = GroupRow(first, last, Modifier.testTag("link:$icon"), onClick = onClick, color = color) {
+private fun Link(icon: Int, title: String, under: String, first: Boolean, last: Boolean, raised: Boolean = false, onClick: () -> Unit) = GroupRow(first, last, Modifier.testTag("link:$icon"), onClick = onClick, raised = raised) {
     Icon(painterResource(icon), null)
     Two(title, under, Modifier.weight(1f))
     Icon(painterResource(R.drawable.ms_chevron_right), null, tint = MaterialTheme.colorScheme.onSurfaceVariant)

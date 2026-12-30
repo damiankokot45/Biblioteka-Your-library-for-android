@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
@@ -18,6 +19,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.biblioteka.app.data.AppSettings
@@ -62,15 +66,107 @@ fun schemeFor(mono: Boolean, dark: Boolean, context: Context): ColorScheme = whe
     else -> if (dark) DarkColors else LightColors
 }
 
-/** Paleta razem z tym, czego nie ma w Material 3: czy jest ciemno, czy czarno-biało, i kolor ekranu czytania. */
+/** Kolory rysowanych okładek prosto z palety, bez jasnego tła: okładka wygląda tak samo na każdym ekranie i w widżecie. */
 @Immutable
-data class Look(val scheme: ColorScheme, val dark: Boolean, val mono: Boolean) {
-    /** Tło ekranu czytania: ciemne w obu motywach. */
+data class BookColors(val scheme: ColorScheme, val dark: Boolean, val mono: Boolean) {
+    /** Najciemniejsza z okładek. */
     val night: Color = if (dark) scheme.primaryContainer else Color.Black.copy(alpha = 0.2f).compositeOver(scheme.primary)
     val onNight: Color = if (dark) scheme.onPrimaryContainer else scheme.onPrimary
 }
 
-val LocalLook = staticCompositionLocalOf { Look(LightColors, dark = false, mono = false) }
+/**
+ * Jasne tło: cały ekran w `primaryContainer` z tapety, karty o ton dalej, jeden mocny kolor na główny przycisk
+ * (jak w pozostałych aplikacjach). Tło i karta potrzebują różnych kolorów tekstu, dlatego są tu dwa zestawy:
+ * [page] leży na tle, [card] na karcie ([OnCard]), a [accent] na mocnej karcie ([OnAccent]).
+ */
+@Immutable
+class Look(val dark: Boolean, val mono: Boolean, val page: ColorScheme, val card: ColorScheme, val accent: ColorScheme, val books: BookColors) {
+    /** Jasne tło prosi o ciemne ikony paska stanu, także w ciemnym motywie. */
+    val lightPage: Boolean get() = page.surface.luminance() > LIGHT
+}
+
+/** Powyżej tej jasności czarny tekst jest czytelniejszy od białego. */
+private const val LIGHT = 0.179f
+
+private fun contrast(a: Color, b: Color): Float {
+    val x = a.luminance() + 0.05f
+    val y = b.luminance() + 0.05f
+    return if (x > y) x / y else y / x
+}
+
+/** [wish], a gdy na którymś z [on] byłby za słabo widoczny, coraz bliższy bieli albo czerni. */
+fun readable(wish: Color, on: List<Color>): Color {
+    val end = if (on.minOf { contrast(Color.White, it) } >= on.minOf { contrast(Color.Black, it) }) Color.White else Color.Black
+    var k = 0f
+    while (k < 1f) {
+        val c = lerp(wish, end, k)
+        if (on.all { contrast(c, it) >= READABLE }) return c
+        k += 0.05f
+    }
+    return end
+}
+
+fun readable(wish: Color, on: Color): Color = readable(wish, listOf(on))
+
+/** Ton o [k] od [back] w stronę [ink]; gdyby tekst przestał być na nim czytelny, idzie w drugą stronę. */
+private fun tone(back: Color, ink: Color, k: Float): Color {
+    val best = if (contrast(Color.White, back) >= contrast(Color.Black, back)) Color.White else Color.Black
+    val wish = lerp(back, ink, k)
+    return if (contrast(best, wish) >= READABLE) wish else lerp(back, if (best == Color.White) Color.Black else Color.White, k)
+}
+
+private const val READABLE = 4.6f
+
+/** Zestaw kolorów jednej powierzchni: tekst, przygaszony tekst i dwa tony na rzeczy leżące na niej. */
+private fun ColorScheme.on(back: Color, ink: Color, quiet: Float, up: Color, up2: Color, main: Color, onMain: Color): ColorScheme {
+    val text = readable(ink, listOf(back, up, up2))
+    val muted = readable(lerp(text, back, quiet), listOf(back, up, up2))
+    return copy(
+        primary = main, onPrimary = readable(onMain, main),
+        background = back, onBackground = text, surface = back, onSurface = text, surfaceVariant = up, onSurfaceVariant = muted,
+        surfaceContainerLowest = back, surfaceContainerLow = back, surfaceContainer = back, surfaceContainerHigh = up, surfaceContainerHighest = up2,
+        surfaceBright = up2, surfaceDim = back, surfaceTint = Color.Transparent,
+        secondaryContainer = up, onSecondaryContainer = text,
+        outline = lerp(back, text, 0.45f), outlineVariant = lerp(back, text, 0.2f),
+        inverseSurface = SNACK, inverseOnSurface = Color.White, inversePrimary = readable(primaryContainer, SNACK),
+    )
+}
+
+private val SNACK = Color(0xFF17150F)
+
+fun lookOf(s: ColorScheme, dark: Boolean, mono: Boolean): Look {
+    val back = s.primaryContainer
+    val card = lerp(back, s.surface, 0.55f)
+    val light = card.luminance() > LIGHT
+    // Pola na karcie zostają w odcieniu tapety, zamiast szarzeć.
+    val tint = if (contrast(s.onPrimaryContainer, card) > contrast(back, card)) s.onPrimaryContainer else lerp(back, s.onSurface, 0.3f)
+    val up = tone(card, tint, if (light) 0.07f else 0.13f)
+    val up2 = tone(card, tint, if (light) 0.13f else 0.24f)
+    // Mocny kolor musi odcinać się od karty; prawie zawsze już tak jest.
+    val main = if (contrast(s.primary, card) >= 3f) s.primary else readable(s.primary, card)
+    val onCard = s.on(card, s.onSurface, 0.2f, up, up2, main, s.onPrimary)
+    return Look(
+        dark,
+        mono,
+        page = s.on(back, s.onPrimaryContainer, 0.22f, tone(back, s.onPrimaryContainer, 0.08f), tone(back, s.onPrimaryContainer, 0.14f), main, s.onPrimary),
+        card = onCard,
+        accent = s.on(main, s.onPrimary, 0.2f, tone(main, s.onPrimary, 0.1f), tone(main, s.onPrimary, 0.16f), readable(s.onPrimary, main), main),
+        books = BookColors(s, dark, mono),
+    )
+}
+
+val LocalLook = staticCompositionLocalOf<Look> { error("Brak BibliotekaTheme") }
+
+@Composable
+private fun Surfaced(scheme: ColorScheme, content: @Composable () -> Unit) = MaterialTheme(colorScheme = scheme) { CompositionLocalProvider(LocalContentColor provides scheme.onSurface, content = content) }
+
+/** Treść karty, arkusza i dolnego paska. */
+@Composable
+fun OnCard(content: @Composable () -> Unit) = Surfaced(LocalLook.current.card, content)
+
+/** Treść mocnej karty. */
+@Composable
+fun OnAccent(content: @Composable () -> Unit) = Surfaced(LocalLook.current.accent, content)
 
 @Composable
 fun isDarkTheme(mode: ThemeMode): Boolean = when (mode) {
@@ -83,9 +179,8 @@ fun isDarkTheme(mode: ThemeMode): Boolean = when (mode) {
 fun BibliotekaTheme(settings: AppSettings = AppSettings(), content: @Composable () -> Unit) {
     val dark = isDarkTheme(settings.theme)
     val context = LocalContext.current
-    val scheme = schemeFor(settings.mono, dark, context)
-    val look = remember(scheme, dark, settings.mono) { Look(scheme, dark, settings.mono) }
+    val look = remember(settings.mono, dark, context, LocalConfiguration.current) { lookOf(schemeFor(settings.mono, dark, context), dark, settings.mono) }
     CompositionLocalProvider(LocalLook provides look) {
-        MaterialTheme(colorScheme = scheme, typography = AppTypography, shapes = AppShapes, content = content)
+        MaterialTheme(colorScheme = look.page, typography = AppTypography, shapes = AppShapes, content = content)
     }
 }

@@ -70,6 +70,7 @@ import com.biblioteka.app.ui.texts
 import com.biblioteka.app.ui.theme.Blob
 import com.biblioteka.app.ui.theme.BlobShape
 import com.biblioteka.app.ui.theme.LocalLook
+import com.biblioteka.app.ui.theme.OnCard
 import com.biblioteka.app.ui.theme.numberStyle
 import java.text.NumberFormat
 import kotlin.math.min
@@ -117,9 +118,12 @@ fun YearTab(vm: AppViewModel, spots: Spots, list: LazyListState) {
                 }
             }
         }
-        if (y.books.isNotEmpty()) item(key = "sum") { Totals(y, spots) }
+        if (y.books.isNotEmpty()) item(key = "sum") {
+            SectionTitle(stringResource(R.string.in_total), Modifier.padding(top = 26.dp, bottom = 12.dp))
+            Totals(y, spots)
+        }
         if (y.authors.isNotEmpty()) item(key = "authors") {
-            val scheme = MaterialTheme.colorScheme
+            val scheme = LocalLook.current.card
             Column {
                 SectionTitle(stringResource(R.string.authors), Modifier.padding(top = 26.dp, bottom = 12.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -146,7 +150,7 @@ private fun Months(y: Year, selected: Int, onSelect: (Int) -> Unit) {
         y.months.forEachIndexed { i, l ->
             val on = i + 1 == selected
             val corner by animateDpAsState(if (on) 18.dp else 12.dp, Springs.fast(), label = "corner")
-            val fill by animateColorAsState(if (on) scheme.secondaryContainer else scheme.surfaceContainer, Springs.effects(), label = "month")
+            val fill by animateColorAsState(if (on) scheme.secondaryContainer else scheme.surface, Springs.effects(), label = "month")
             val said = "${t.month(i + 1)}: ${t.books(l.size)}"
             Column(
                 Modifier.weight(1f).height(116.dp).clip(RoundedCornerShape(corner.coerceAtLeast(0.dp))).background(fill)
@@ -162,43 +166,39 @@ private fun Months(y: Year, selected: Int, onSelect: (Int) -> Unit) {
 }
 
 @Composable
-private fun Totals(y: Year, spots: Spots) {
+private fun Totals(y: Year, spots: Spots) = OnCard {
     val scheme = MaterialTheme.colorScheme
-    val look = LocalLook.current
     val number = NumberFormat.getIntegerInstance()
-    Column {
-        SectionTitle(stringResource(R.string.in_total), Modifier.padding(top = 26.dp, bottom = 12.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                val counted = y.books.size - y.withoutPages
-                Tile(
-                    stringResource(R.string.pages_title), if (counted > 0) number.format(y.pages) else "–",
-                    // Nie udajemy, że znamy strony wszystkich książek.
-                    if (counted == 0) stringResource(R.string.pages_unknown) else if (y.withoutPages > 0) pluralStringResource(R.plurals.in_n_of_books, y.books.size, counted, y.books.size) else stringResource(R.string.in_finished),
-                    BlobShape(Blob.COOKIE), scheme.secondaryContainer, scheme.onSecondaryContainer, Modifier.weight(1f),
-                )
-                val hours = y.minutes >= 60
-                Tile(
-                    stringResource(R.string.time_title), if (y.minutes == 0) "–" else number.format(if (hours) (y.minutes / 60.0).roundToInt() else y.minutes),
-                    if (y.minutes == 0) stringResource(R.string.time_unknown) else if (hours) pluralStringResource(R.plurals.hours_word, (y.minutes / 60.0).roundToInt()) else stringResource(R.string.minutes_word),
-                    BlobShape(Blob.FLOWER), scheme.tertiaryContainer, scheme.onTertiaryContainer, Modifier.weight(1f),
-                )
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Tile(
-                    stringResource(R.string.average), y.rating?.let { NumberFormat.getNumberInstance().apply { minimumFractionDigits = 1; maximumFractionDigits = 1 }.format(it) } ?: "–",
-                    stringResource(if (y.rating != null) R.string.out_of_5 else R.string.no_ratings), BlobShape(Blob.CIRCLE), look.night, look.onNight, Modifier.weight(1f),
-                )
-                val longest = y.longest
-                Column(
-                    Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(36.dp)).background(scheme.surfaceContainer)
-                        .then(if (longest != null) Modifier.clickable { spots.open(Kind.BOOK, longest.id) } else Modifier).padding(18.dp),
-                    verticalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    OneLineText(stringResource(R.string.longest), MaterialTheme.typography.titleSmall, color = scheme.onSurfaceVariant)
-                    WholeWords(longest?.title ?: "–", MaterialTheme.typography.titleLarge.copy(fontSize = cappedSp(20f), lineHeight = cappedSp(23f)), maxLines = 3)
-                    OneLineText(if (longest != null) texts().pages(longest.pages) else stringResource(R.string.pages_unknown), MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
-                }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            val counted = y.books.size - y.withoutPages
+            Tile(
+                stringResource(R.string.pages_title), if (counted > 0) number.format(y.pages) else "–",
+                // Nie udajemy, że znamy strony wszystkich książek.
+                if (counted == 0) stringResource(R.string.pages_unknown) else if (y.withoutPages > 0) pluralStringResource(R.plurals.in_n_of_books, y.books.size, counted, y.books.size) else stringResource(R.string.in_finished),
+                BlobShape(Blob.COOKIE), scheme.surface, scheme.onSurface, Modifier.weight(1f),
+            )
+            val hours = y.minutes >= 60
+            Tile(
+                stringResource(R.string.time_title), if (y.minutes == 0) "–" else number.format(if (hours) (y.minutes / 60.0).roundToInt() else y.minutes),
+                if (y.minutes == 0) stringResource(R.string.time_unknown) else if (hours) pluralStringResource(R.plurals.hours_word, (y.minutes / 60.0).roundToInt()) else stringResource(R.string.minutes_word),
+                BlobShape(Blob.FLOWER), scheme.primary, scheme.onPrimary, Modifier.weight(1f),
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Tile(
+                stringResource(R.string.average), y.rating?.let { NumberFormat.getNumberInstance().apply { minimumFractionDigits = 1; maximumFractionDigits = 1 }.format(it) } ?: "–",
+                stringResource(if (y.rating != null) R.string.out_of_5 else R.string.no_ratings), BlobShape(Blob.CIRCLE), scheme.surface, scheme.onSurface, Modifier.weight(1f),
+            )
+            val longest = y.longest
+            Column(
+                Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(36.dp)).background(scheme.surface)
+                    .then(if (longest != null) Modifier.clickable { spots.open(Kind.BOOK, longest.id) } else Modifier).padding(18.dp),
+                verticalArrangement = Arrangement.SpaceBetween,
+            ) {
+                OneLineText(stringResource(R.string.longest), MaterialTheme.typography.titleSmall, color = scheme.onSurfaceVariant)
+                WholeWords(longest?.title ?: "–", MaterialTheme.typography.titleLarge.copy(fontSize = cappedSp(20f), lineHeight = cappedSp(23f)), maxLines = 3)
+                OneLineText(if (longest != null) texts().pages(longest.pages) else stringResource(R.string.pages_unknown), MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
             }
         }
     }
