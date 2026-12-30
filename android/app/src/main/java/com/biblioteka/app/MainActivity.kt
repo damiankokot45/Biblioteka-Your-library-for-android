@@ -40,13 +40,14 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private var bars: Boolean? = null
+    private var bars: Pair<Boolean, Boolean>? = null
 
-    private fun bars(light: Boolean) {
-        if (bars == light) return
-        bars = light
-        val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { !light }
-        enableEdgeToEdge(style, style)
+    /** Ikony pasków systemu: [top] i [bottom] mówią, czy tło pod nimi jest jasne. */
+    private fun bars(top: Boolean, bottom: Boolean) {
+        if (bars == top to bottom) return
+        bars = top to bottom
+        fun style(light: Boolean) = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { !light }
+        enableEdgeToEdge(style(top), style(bottom))
     }
 
     override fun onNewIntent(intent: Intent) {

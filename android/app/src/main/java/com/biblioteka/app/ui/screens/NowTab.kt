@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -60,8 +59,10 @@ import com.biblioteka.app.ui.components.EmptyNote
 import com.biblioteka.app.ui.components.GoalCard
 import com.biblioteka.app.ui.components.GroupRow
 import com.biblioteka.app.ui.components.GrowButton
+import com.biblioteka.app.ui.components.Head
 import com.biblioteka.app.ui.components.RollingNumber
 import com.biblioteka.app.ui.components.SectionTitle
+import com.biblioteka.app.ui.components.SheetTop
 import com.biblioteka.app.ui.components.SoftButton
 import com.biblioteka.app.ui.components.SoftCard
 import com.biblioteka.app.ui.components.SoftIconButton
@@ -94,10 +95,9 @@ fun NowTab(vm: AppViewModel, spots: Spots, list: LazyListState, onTab: (Int) -> 
     val reading = remember(books) { books.filter { it.shelf == Shelf.READING } }
     val queue = remember(books) { books.filter { it.shelf == Shelf.TO_READ } }
     val book = reading.find { it.id == chosen } ?: reading.firstOrNull()
-    val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     LazyColumn(state = list, modifier = Modifier.fillMaxSize().testTag("now"), contentPadding = PaddingValues(bottom = dockSpace())) {
         item(key = "hero") {
-            Column(Modifier.fillMaxWidth().padding(top = top + 58.dp, bottom = 28.dp)) {
+            Head(side = 0.dp, bottom = 20.dp) {
                 if (book == null) {
                     Column(Modifier.padding(horizontal = 24.dp, vertical = 14.dp)) {
                         WholeWords(stringResource(R.string.nothing_now), MaterialTheme.typography.headlineMedium)
@@ -111,6 +111,7 @@ fun NowTab(vm: AppViewModel, spots: Spots, list: LazyListState, onTab: (Int) -> 
                     Now(book, vm, spots)
                 }
             }
+            SheetTop()
         }
         item(key = "week") {
             Column(Modifier.padding(horizontal = 16.dp)) {
@@ -223,7 +224,7 @@ private fun Now(book: Book, vm: AppViewModel, spots: Spots) {
             WholeWords(book.title, MaterialTheme.typography.headlineMedium.copy(lineHeight = 33.sp))
             if (book.author.isNotBlank()) Text(book.author, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 4.dp))
         }
-        PageLine(book, Modifier.padding(top = 12.dp), onPage = true, onPages = { vm.sheet.value = Sheet.Pages(book.id) })
+        PageLine(book, Modifier.padding(top = 12.dp), onHead = true, onPages = { vm.sheet.value = Sheet.Pages(book.id) })
         val finish = remember(book, today) { book.finishDate(today) }
         val left = book.pages - book.page
         if (book.pages > 0) {
@@ -234,7 +235,7 @@ private fun Now(book: Book, vm: AppViewModel, spots: Spots) {
         }
         Row(Modifier.padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ReadButton(book, vm, spots, "read:now")
-            GrowButton(stringResource(R.string.change_page), { vm.sheet.value = Sheet.Page(book.id) }, icon = R.drawable.ms_bookmark, colors = Tone.CARD.colors(), weight = 1.08f)
+            GrowButton(stringResource(R.string.change_page), { vm.sheet.value = Sheet.Page(book.id) }, icon = R.drawable.ms_bookmark, colors = LocalLook.current.page.let { it.surface to it.onSurface }, weight = 1.08f)
         }
     }
 }
@@ -260,7 +261,7 @@ fun androidx.compose.foundation.layout.RowScope.ReadButton(book: Book, vm: AppVi
 
 /** „214 z 680 stron 31%” i fala; bez liczby stron prosi o jej podanie. */
 @Composable
-fun PageLine(book: Book, modifier: Modifier = Modifier, onPage: Boolean = false, onPages: () -> Unit) {
+fun PageLine(book: Book, modifier: Modifier = Modifier, onHead: Boolean = false, onPages: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val body = MaterialTheme.typography.bodyLarge
     Column(modifier.fillMaxWidth()) {
@@ -277,9 +278,9 @@ fun PageLine(book: Book, modifier: Modifier = Modifier, onPage: Boolean = false,
         val progress = book.progress
         if (progress != null) {
             Spacer(Modifier.height(8.dp))
-            WaveProgress(progress, track = if (onPage) scheme.onSurface.copy(alpha = 0.2f) else scheme.surfaceContainerHighest)
+            WaveProgress(progress, track = scheme.surfaceContainerHighest)
         } else {
-            SoftButton(stringResource(R.string.give_pages), onPages, Modifier.padding(top = 10.dp), colors = (if (onPage) Tone.CARD else Tone.TONAL).colors(), height = 48.dp)
+            SoftButton(stringResource(R.string.give_pages), onPages, Modifier.padding(top = 10.dp), colors = if (onHead) LocalLook.current.side else Tone.TONAL.colors(), height = 48.dp)
         }
     }
 }

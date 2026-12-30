@@ -28,7 +28,7 @@ Since version 2.0.0 the Android app in [`android/`](android) is written in **Kot
 - **Three views** — *Reading* (the current book, page, finish estimate, last 7 days), *Shelves* (drag books with your finger), *Year* (goal, months, totals)
 - **Reading timer** that saves its time, a page ruler, drawn covers for books without a photo, undo everywhere, predictive back
 - **Four home screen widgets** — reading now, yearly goal, read, last 7 days
-- **2.1: the light background** — every screen lies on the wallpaper's own soft colour with lighter cards, in both themes
+- **2.2: grey top, black bottom** — on every tab the title and the main number lie on the wallpaper's soft colour, the cards on a nearly black part with rounded corners (light in the light theme)
 - **2.1: works with the owner's day planner and habit app** — the current book with its page as a card, pages and reading minutes per day for goals (read-only, same signing key only)
 - **Data from 1.x moves by itself** on the first start; the old storage is left untouched. JSON backups from 1.x can be restored
 - **5 languages** — English, Polish, German, Spanish, French

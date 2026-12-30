@@ -51,7 +51,7 @@ class LookTest {
 
     @Test fun everyTextIsReadableOnEveryWallpaper() {
         val bad = all().flatMap { (name, look) ->
-            listOf("tło" to look.page, "karta" to look.card, "mocna karta" to look.accent).flatMap { (where, s) ->
+            listOf("nagłówek" to look.head, "tło" to look.page, "karta" to look.card, "mocna karta" to look.accent).flatMap { (where, s) ->
                 pairs(s).filter { (_, p) -> contrast(p.first, p.second) < 4.5f }.map { (what, p) -> "$name, $where, $what: ${contrast(p.first, p.second)}" }
             }
         }
@@ -62,7 +62,10 @@ class LookTest {
         all().forEach { (name, look) ->
             assertTrue("$name: przycisk na karcie", contrast(look.card.primary, look.card.surface) >= 3f)
             assertTrue("$name: karta na tle", look.card.surface != look.page.surface)
-            assertEquals("$name: ikony paska stanu", contrast(Color.Black, look.page.surface) > contrast(Color.White, look.page.surface), look.lightPage)
+            assertTrue("$name: szara góra odcina się od czarnego dołu", if (look.dark) contrast(look.head.surface, look.page.surface) >= 1.2f else look.head.surface != look.page.surface)
+            assertTrue("$name: przycisk na nagłówku", contrast(look.head.primary, look.head.surface) >= 1.5f)
+            assertEquals("$name: ikony paska stanu nad nagłówkiem", contrast(Color.Black, look.head.surface) > contrast(Color.White, look.head.surface), look.lightHead)
+            assertEquals("$name: ikony paska stanu na innych ekranach", contrast(Color.Black, look.page.surface) > contrast(Color.White, look.page.surface), look.lightPage)
         }
     }
 }

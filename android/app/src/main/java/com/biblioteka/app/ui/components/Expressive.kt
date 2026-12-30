@@ -312,7 +312,7 @@ fun <T> ChoiceRow(options: List<Pair<T, String>>, selected: T?, onSelect: (T) ->
             val left by animateDpAsState(if (on || i == 0) 24.dp else 8.dp, spec, label = "left")
             val right by animateDpAsState(if (on || i == options.lastIndex) 24.dp else 8.dp, spec, label = "right")
             val grow by animateFloatAsState(if (pressed) 1.2f else 1f, Springs.fast(), label = "grow")
-            val fill by animateColorAsState(if (on) scheme.primary else if (onPage) scheme.surface else scheme.surfaceContainerHighest, Springs.effects(), label = "fill")
+            val fill by animateColorAsState(if (on) scheme.primary else if (onPage) scheme.surfaceContainerHigh else scheme.surfaceContainerHighest, Springs.effects(), label = "fill")
             val l = left.coerceAtLeast(0.dp)
             val r = right.coerceAtLeast(0.dp)
             Box(

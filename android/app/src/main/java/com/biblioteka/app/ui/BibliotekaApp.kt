@@ -5,7 +5,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -31,9 +30,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -75,6 +72,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.biblioteka.app.R
 import com.biblioteka.app.data.Shelf
+import com.biblioteka.app.ui.components.HeadBar
 import com.biblioteka.app.ui.components.LocalCovers
 import com.biblioteka.app.ui.components.OneLineText
 import com.biblioteka.app.ui.components.Paper
@@ -97,13 +95,14 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
-fun BibliotekaApp(vm: AppViewModel, onBars: (light: Boolean) -> Unit = {}) {
-    // Ikony paska stanu idą za NARYSOWANYM tłem, nie za motywem.
-    val light = LocalLook.current.lightPage
-    SideEffect { onBars(light) }
+fun BibliotekaApp(vm: AppViewModel, onBars: (top: Boolean, bottom: Boolean) -> Unit = { _, _ -> }) {
     val spots = rememberSpots()
     val books by vm.books.collectAsStateWithLifecycle()
     val moving by vm.moving.collectAsStateWithLifecycle()
+    // Ikony pasków systemu idą za NARYSOWANYM tłem, nie za motywem: szara góra zakładek jest jasna także w ciemnym motywie.
+    val look = LocalLook.current
+    val top = if (spots.current == Spot.HOME && moving != Moving.READING) look.lightHead else look.lightPage
+    SideEffect { onBars(top, look.lightPage) }
     val wanted by vm.openSession.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableIntStateOf(0) }
 
@@ -185,21 +184,14 @@ private fun Home(vm: AppViewModel, spots: Spots, tab: Int, onTab: (Int) -> Unit)
                 else -> YearTab(vm, spots, lists[2])
             }
         }
-        TopBar(tab, lists[tab], spots)
+        TopBar(tab, spots)
         Dock(tab, ::go, spots, Modifier.align(Alignment.BottomCenter))
     }
 }
 
 @Composable
-private fun TopBar(tab: Int, list: LazyListState, spots: Spots) {
-    val scheme = MaterialTheme.colorScheme
-    val slack = with(LocalDensity.current) { (if (tab == 0) 40 else 8).dp.toPx() }
-    val scrolled = list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > slack
-    val back by animateFloatAsState(if (scrolled) 1f else 0f, Springs.effects(), label = "bar")
-    Row(
-        Modifier.fillMaxWidth().background(scheme.surface.copy(alpha = back)).statusBarsPadding().padding(start = 20.dp, end = 8.dp, top = 2.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+private fun TopBar(tab: Int, spots: Spots) {
+    HeadBar {
         Text(stringResource(listOf(R.string.app_name, R.string.tab_shelves, R.string.my_year)[tab]), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
         SoftIconButton(R.drawable.ms_settings, stringResource(R.string.settings), { spots.open(Kind.SETTINGS, from = "settings") }, Modifier.morphsWith("settings", 24.dp).testTag("settings"))
     }
@@ -217,7 +209,7 @@ private fun Dock(tab: Int, onTab: (Int) -> Unit, spots: Spots, modifier: Modifie
     Box(modifier.fillMaxWidth()) {
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to scheme.surface.copy(alpha = 0f), 0.6f to scheme.surface)))
         Row(Modifier.navigationBarsPadding().padding(start = 14.dp, end = 14.dp, top = 28.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            BoxWithConstraints(Modifier.weight(1f).height(68.dp).shadow(4.dp, RoundedCornerShape(34.dp)).background(card.surface, RoundedCornerShape(34.dp)).padding(6.dp)) {
+            BoxWithConstraints(Modifier.weight(1f).height(68.dp).shadow(4.dp, RoundedCornerShape(34.dp)).background(card.surfaceContainerHighest, RoundedCornerShape(34.dp)).padding(6.dp)) {
                 val one = maxWidth / 3
                 val x by animateDpAsState(one * tab, Springs.fast(), label = "dock")
                 Box(Modifier.offset(x).width(one).fillMaxHeight().background(scheme.primary, RoundedCornerShape(28.dp)))
@@ -240,7 +232,7 @@ private fun Dock(tab: Int, onTab: (Int) -> Unit, spots: Spots, modifier: Modifie
             val add = stringResource(R.string.add_book)
             Surface(
                 onClick = { spots.open(Kind.FORM, from = "add") }, interactionSource = source,
-                shape = RoundedCornerShape(corner.coerceAtLeast(0.dp)), color = scheme.primary, contentColor = scheme.onPrimary, shadowElevation = 4.dp,
+                shape = RoundedCornerShape(corner.coerceAtLeast(0.dp)), color = scheme.tertiaryContainer, contentColor = scheme.onTertiaryContainer, shadowElevation = 4.dp,
                 modifier = Modifier.morphsWith("add", 22.dp).size(68.dp).testTag("add").semantics { contentDescription = add },
             ) { Box(contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.ms_add), null, Modifier.size(30.dp)) } }
         }

@@ -75,14 +75,18 @@ data class BookColors(val scheme: ColorScheme, val dark: Boolean, val mono: Bool
 }
 
 /**
- * Jasne tło: cały ekran w `primaryContainer` z tapety, karty o ton dalej, jeden mocny kolor na główny przycisk
- * (jak w pozostałych aplikacjach). Tło i karta potrzebują różnych kolorów tekstu, dlatego są tu dwa zestawy:
- * [page] leży na tle, [card] na karcie ([OnCard]), a [accent] na mocnej karcie ([OnAccent]).
+ * Szara góra, czarny dół: nagłówek zakładki leży na `primaryContainer` z tapety ([head]), pod nim zaczyna się prawie czarna
+ * część ([page]) z kartami o ton jaśniejszymi ([card]). Każda z tych powierzchni ma własny komplet kolorów tekstu:
+ * [OnHead], [OnCard], a jedyna mocna karta [OnAccent].
  */
 @Immutable
-class Look(val dark: Boolean, val mono: Boolean, val page: ColorScheme, val card: ColorScheme, val accent: ColorScheme, val books: BookColors) {
-    /** Jasne tło prosi o ciemne ikony paska stanu, także w ciemnym motywie. */
+class Look(val dark: Boolean, val mono: Boolean, val head: ColorScheme, val page: ColorScheme, val card: ColorScheme, val accent: ColorScheme, val books: BookColors) {
+    /** Szary nagłówek prosi o ciemne ikony paska stanu, także w ciemnym motywie. */
+    val lightHead: Boolean get() = head.surface.luminance() > LIGHT
     val lightPage: Boolean get() = page.surface.luminance() > LIGHT
+
+    /** Drugi przycisk na nagłówku ma kolor czarnej części, żeby nie mylił się z głównym. */
+    val side: Pair<Color, Color> get() = page.surfaceContainerHighest to page.onSurface
 }
 
 /** Powyżej tej jasności czarny tekst jest czytelniejszy od białego. */
@@ -126,31 +130,35 @@ private fun ColorScheme.on(back: Color, ink: Color, quiet: Float, up: Color, up2
         background = back, onBackground = text, surface = back, onSurface = text, surfaceVariant = up, onSurfaceVariant = muted,
         surfaceContainerLowest = back, surfaceContainerLow = back, surfaceContainer = back, surfaceContainerHigh = up, surfaceContainerHighest = up2,
         surfaceBright = up2, surfaceDim = back, surfaceTint = Color.Transparent,
-        secondaryContainer = up, onSecondaryContainer = text,
+        secondaryContainer = up2, onSecondaryContainer = text,
         outline = lerp(back, text, 0.45f), outlineVariant = lerp(back, text, 0.2f),
-        inverseSurface = SNACK, inverseOnSurface = Color.White, inversePrimary = readable(primaryContainer, SNACK),
     )
 }
 
-private val SNACK = Color(0xFF17150F)
+/** Mocny kolor musi odcinać się od powierzchni, na której leży; prawie zawsze już tak jest. */
+private fun strong(wish: Color, on: Color, least: Float): Color = if (contrast(wish, on) >= least) wish else readable(wish, on)
 
 fun lookOf(s: ColorScheme, dark: Boolean, mono: Boolean): Look {
+    val main = strong(s.primary, s.surfaceContainer, 3f)
+    val grounds = listOf(s.surface, s.surfaceContainer, s.surfaceContainerHigh, s.surfaceContainerHighest)
+    val page = s.copy(
+        primary = main, onPrimary = readable(s.onPrimary, main),
+        onSurface = readable(s.onSurface, grounds), onSurfaceVariant = readable(s.onSurfaceVariant, grounds),
+        onPrimaryContainer = readable(s.onPrimaryContainer, s.primaryContainer),
+        onSecondaryContainer = readable(s.onSecondaryContainer, s.secondaryContainer), onTertiaryContainer = readable(s.onTertiaryContainer, s.tertiaryContainer),
+        inverseOnSurface = readable(s.inverseOnSurface, s.inverseSurface), inversePrimary = readable(s.inversePrimary, s.inverseSurface), surfaceTint = Color.Transparent,
+    )
     val back = s.primaryContainer
-    val card = lerp(back, s.surface, 0.55f)
-    val light = card.luminance() > LIGHT
-    // Pola na karcie zostają w odcieniu tapety, zamiast szarzeć.
-    val tint = if (contrast(s.onPrimaryContainer, card) > contrast(back, card)) s.onPrimaryContainer else lerp(back, s.onSurface, 0.3f)
-    val up = tone(card, tint, if (light) 0.07f else 0.13f)
-    val up2 = tone(card, tint, if (light) 0.13f else 0.24f)
-    // Mocny kolor musi odcinać się od karty; prawie zawsze już tak jest.
-    val main = if (contrast(s.primary, card) >= 3f) s.primary else readable(s.primary, card)
-    val onCard = s.on(card, s.onSurface, 0.2f, up, up2, main, s.onPrimary)
+    // Pole i niewybrany przycisk na nagłówku mają jeden ton, a limonka musi się od niego odcinać.
+    val field = tone(back, s.onPrimaryContainer, 0.13f)
+    val lime = strong(s.tertiaryContainer, back, 1.5f)
     return Look(
         dark,
         mono,
-        page = s.on(back, s.onPrimaryContainer, 0.22f, tone(back, s.onPrimaryContainer, 0.08f), tone(back, s.onPrimaryContainer, 0.14f), main, s.onPrimary),
-        card = onCard,
-        accent = s.on(main, s.onPrimary, 0.2f, tone(main, s.onPrimary, 0.1f), tone(main, s.onPrimary, 0.16f), readable(s.onPrimary, main), main),
+        head = page.on(back, s.onPrimaryContainer, 0.16f, field, field, strong(s.primary, back, 1.5f), s.onPrimary).copy(tertiaryContainer = lime, onTertiaryContainer = readable(s.onTertiaryContainer, lime)),
+        page = page,
+        card = page.copy(background = s.surfaceContainer, surface = s.surfaceContainer, surfaceContainerLowest = s.surfaceContainer, surfaceContainerLow = s.surfaceContainer, surfaceDim = s.surfaceContainer),
+        accent = page.on(main, s.onPrimary, 0.2f, tone(main, s.onPrimary, 0.1f), tone(main, s.onPrimary, 0.16f), readable(s.onPrimary, main), main),
         books = BookColors(s, dark, mono),
     )
 }
@@ -159,6 +167,10 @@ val LocalLook = staticCompositionLocalOf<Look> { error("Brak BibliotekaTheme") }
 
 @Composable
 private fun Surfaced(scheme: ColorScheme, content: @Composable () -> Unit) = MaterialTheme(colorScheme = scheme) { CompositionLocalProvider(LocalContentColor provides scheme.onSurface, content = content) }
+
+/** Treść szarego nagłówka. */
+@Composable
+fun OnHead(content: @Composable () -> Unit) = Surfaced(LocalLook.current.head, content)
 
 /** Treść karty, arkusza i dolnego paska. */
 @Composable

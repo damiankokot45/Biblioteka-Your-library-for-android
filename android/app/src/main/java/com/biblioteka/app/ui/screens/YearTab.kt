@@ -9,14 +9,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -55,7 +54,7 @@ import com.biblioteka.app.ui.AppViewModel
 import com.biblioteka.app.ui.Kind
 import com.biblioteka.app.ui.Spots
 import com.biblioteka.app.ui.components.EmptyNote
-import com.biblioteka.app.ui.components.GoalCard
+import com.biblioteka.app.ui.components.GoalBody
 import com.biblioteka.app.ui.components.GroupRow
 import com.biblioteka.app.ui.components.OneLineText
 import com.biblioteka.app.ui.components.SectionTitle
@@ -63,6 +62,7 @@ import com.biblioteka.app.ui.components.ShapeBadge
 import com.biblioteka.app.ui.components.SoftCard
 import com.biblioteka.app.ui.components.SoftIconButton
 import com.biblioteka.app.ui.components.Springs
+import com.biblioteka.app.ui.components.TabHead
 import com.biblioteka.app.ui.components.WholeWords
 import com.biblioteka.app.ui.components.cappedSp
 import com.biblioteka.app.ui.components.rememberHaptics
@@ -91,21 +91,27 @@ fun YearTab(vm: AppViewModel, spots: Spots, list: LazyListState) {
         // Inny rok otwiera się na ostatnim miesiącu z książką.
         month = if (to == today.year) today.monthValue else books.year(to).months.indexOfLast { it.isNotEmpty() }.let { if (it < 0) 12 else it + 1 }
     }
-    val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    LazyColumn(state = list, modifier = Modifier.fillMaxSize().testTag("year"), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = top + 58.dp, bottom = dockSpace())) {
+    LazyColumn(state = list, modifier = Modifier.fillMaxSize().testTag("year"), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = dockSpace())) {
         item(key = "goal") {
-            Column {
-                Row(Modifier.padding(start = 2.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(year.toString(), style = MaterialTheme.typography.headlineLarge.copy(fontSize = 34.sp), modifier = Modifier.weight(1f).semantics { heading() })
-                    SoftIconButton(R.drawable.ms_chevron_left, stringResource(R.string.previous_year), { go(year - 1) }, enabled = year > first)
-                    SoftIconButton(R.drawable.ms_chevron_right, stringResource(R.string.next_year), { go(year + 1) }, enabled = year < today.year)
+            TabHead(side = 16.dp) {
+                Box {
+                    Box(Modifier.matchParentSize()) {
+                        Box(Modifier.align(Alignment.TopEnd).offset(62.dp, 12.dp).size(210.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f), BlobShape(Blob.COOKIE)))
+                    }
+                    Column {
+                        Row(Modifier.padding(start = 2.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(year.toString(), style = MaterialTheme.typography.headlineLarge.copy(fontSize = 34.sp), modifier = Modifier.weight(1f).semantics { heading() })
+                            SoftIconButton(R.drawable.ms_chevron_left, stringResource(R.string.previous_year), { go(year - 1) }, enabled = year > first)
+                            SoftIconButton(R.drawable.ms_chevron_right, stringResource(R.string.next_year), { go(year + 1) }, enabled = year < today.year)
+                        }
+                        GoalBody(y.books.size, year, settings.goal.takeIf { settings.goalOn && year == today.year }, Modifier.padding(horizontal = 22.dp))
+                    }
                 }
-                GoalCard(y.books.size, year, settings.goal.takeIf { settings.goalOn && year == today.year })
             }
         }
         item(key = "months") {
             Column {
-                SectionTitle(stringResource(R.string.months), Modifier.padding(top = 26.dp, bottom = 12.dp))
+                SectionTitle(stringResource(R.string.months), Modifier.padding(bottom = 12.dp))
                 SoftCard(padding = PaddingValues(12.dp)) { Months(y, month) { month = it } }
                 SectionTitle(t.month(month), Modifier.padding(top = 26.dp, bottom = 12.dp), small = true)
                 val inMonth = y.months[month - 1]
@@ -176,13 +182,13 @@ private fun Totals(y: Year, spots: Spots) = OnCard {
                 stringResource(R.string.pages_title), if (counted > 0) number.format(y.pages) else "–",
                 // Nie udajemy, że znamy strony wszystkich książek.
                 if (counted == 0) stringResource(R.string.pages_unknown) else if (y.withoutPages > 0) pluralStringResource(R.plurals.in_n_of_books, y.books.size, counted, y.books.size) else stringResource(R.string.in_finished),
-                BlobShape(Blob.COOKIE), scheme.surface, scheme.onSurface, Modifier.weight(1f),
+                BlobShape(Blob.COOKIE), scheme.primaryContainer, scheme.onPrimaryContainer, Modifier.weight(1f),
             )
             val hours = y.minutes >= 60
             Tile(
                 stringResource(R.string.time_title), if (y.minutes == 0) "–" else number.format(if (hours) (y.minutes / 60.0).roundToInt() else y.minutes),
                 if (y.minutes == 0) stringResource(R.string.time_unknown) else if (hours) pluralStringResource(R.plurals.hours_word, (y.minutes / 60.0).roundToInt()) else stringResource(R.string.minutes_word),
-                BlobShape(Blob.FLOWER), scheme.primary, scheme.onPrimary, Modifier.weight(1f),
+                BlobShape(Blob.FLOWER), scheme.tertiaryContainer, scheme.onTertiaryContainer, Modifier.weight(1f),
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

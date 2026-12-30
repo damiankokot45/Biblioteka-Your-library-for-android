@@ -126,7 +126,7 @@ fun RowScope.GrowButton(text: String, onClick: () -> Unit, modifier: Modifier = 
 
 /** Fala postępu: przeczytana część faluje, reszta to prosta kreska. Rośnie od poprzedniej wartości. */
 @Composable
-fun WaveProgress(progress: Float, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary, track: Color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+fun WaveProgress(progress: Float, modifier: Modifier = Modifier, color: Color = waveInk(), track: Color = MaterialTheme.colorScheme.surfaceContainerHighest) {
     val shown = remember { Animatable(0f) }
     LaunchedEffect(progress) { shown.animateTo(progress.coerceIn(0f, 1f), Springs.slow()) }
     Canvas(modifier.fillMaxWidth().height(16.dp)) {
@@ -176,17 +176,22 @@ fun GoalCard(count: Int, year: Int, goal: Int?, modifier: Modifier = Modifier, o
         Box(Modifier.matchParentSize().clipToBounds()) {
             Box(Modifier.align(Alignment.TopEnd).offset(46.dp, (-40).dp).size(210.dp).background(scheme.primary.copy(alpha = 0.16f), BlobShape(Blob.COOKIE)))
         }
-        Column(Modifier.fillMaxWidth().padding(22.dp)) {
-            RollingNumber(count.toString(), numberStyle(104.sp).copy(color = scheme.onSurface))
-            Text(
-                if (goal != null) pluralStringResource(R.plurals.of_goal, goal, goal, year) else pluralStringResource(R.plurals.books_in_year, count, year),
-                style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp), color = scheme.onSurface,
-            )
-            if (goal != null) {
-                Spacer(Modifier.height(16.dp))
-                WaveProgress(count.toFloat() / goal, track = scheme.onSurface.copy(alpha = 0.2f))
-            }
-        }
+        GoalBody(count, year, goal, Modifier.padding(22.dp))
+    }
+}
+
+/** Ile książek z ilu i fala; na karcie albo wprost na nagłówku. */
+@Composable
+fun GoalBody(count: Int, year: Int, goal: Int?, modifier: Modifier = Modifier) = Column(modifier.fillMaxWidth()) {
+    val scheme = MaterialTheme.colorScheme
+    RollingNumber(count.toString(), numberStyle(104.sp).copy(color = scheme.onSurface))
+    Text(
+        if (goal != null) pluralStringResource(R.plurals.of_goal, goal, goal, year) else pluralStringResource(R.plurals.books_in_year, count, year),
+        style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp), color = scheme.onSurface,
+    )
+    if (goal != null) {
+        Spacer(Modifier.height(16.dp))
+        WaveProgress(count.toFloat() / goal, track = scheme.onSurface.copy(alpha = 0.2f))
     }
 }
 
@@ -224,7 +229,7 @@ fun Stars(rating: Int, onRate: (Int) -> Unit, modifier: Modifier = Modifier) {
 
 private fun Modifier.widthInStar() = this.width(56.dp)
 
-/** Pole tekstowe na tle: mała karta w kształcie pigułki (jedna linia) albo zwykła ([lines] > 1). */
+/** Pole tekstowe o ton dalej od tła, na którym leży: w kształcie pigułki (jedna linia) albo zwykła ([lines] > 1). */
 @Composable
 fun PillField(
     value: String,
@@ -237,7 +242,7 @@ fun PillField(
     action: ImeAction = if (lines > 1) ImeAction.Default else ImeAction.Done,
     onAction: (() -> Unit)? = null,
     trailing: @Composable (() -> Unit)? = null,
-) = OnCard {
+) {
     val scheme = MaterialTheme.colorScheme
     val style = MaterialTheme.typography.bodyLarge.copy(color = scheme.onSurface)
     BasicTextField(
@@ -252,7 +257,7 @@ fun PillField(
         modifier = modifier.fillMaxWidth().semantics { contentDescription = hint },
         decorationBox = { inner ->
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(if (lines == 1) 28.dp else 24.dp)).background(scheme.surface).heightIn(min = 56.dp).padding(start = 18.dp, end = if (trailing != null) 6.dp else 18.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(if (lines == 1) 28.dp else 24.dp)).background(scheme.surfaceContainerHigh).heightIn(min = 56.dp).padding(start = 18.dp, end = if (trailing != null) 6.dp else 18.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = if (lines == 1) Alignment.CenterVertically else Alignment.Top,
             ) {
